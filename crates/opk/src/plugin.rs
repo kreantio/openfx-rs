@@ -121,7 +121,7 @@ impl<T: Plugin> PluginManager<T> {
                     .low_property_suite_v1()
                     .map_err(CommonActionError::from)?;
                 let s_ifx = host.low_image_effect_suite_v1()?;
-                let s = actions::image_effect::CreateInstanceActionSurroundings::new(s, handle);
+                let s = actions::image_effect::ActionCreateInstanceSurroundings::new(s, handle);
                 let instance_creator =
                     PluginInstanceCreator::new(s_prop, s_ifx, handle, &self.instance_tracker);
                 T::handle_create_instance(&s, &instance_creator)
@@ -131,7 +131,7 @@ impl<T: Plugin> PluginManager<T> {
                 sys_in_args: _,
                 sys_out_args: _,
             } => {
-                let s = actions::image_effect::DescribeActionSurroundings::new(s, handle);
+                let s = actions::image_effect::ActionDescribeSurroundings::new(s, handle);
                 T::handle_describe(&s)
             }
             ImageEffectAction::DestroyInstance {
@@ -143,7 +143,7 @@ impl<T: Plugin> PluginManager<T> {
                     .low_property_suite_v1()
                     .map_err(CommonActionError::from)?;
                 let s_ifx = host.low_image_effect_suite_v1()?;
-                let s = actions::image_effect::DestroyInstanceActionSurroundings::new(s, handle);
+                let s = actions::image_effect::ActionDestroyInstanceSurroundings::new(s, handle);
                 let instance_destroyer =
                     PluginInstanceDestroyer::new(s_prop, s_ifx, handle, &self.instance_tracker);
                 T::handle_destroy_instance(&s, &instance_destroyer)
@@ -208,7 +208,7 @@ impl<T: Plugin> PluginManager<T> {
                 in_args,
                 sys_out_args: _,
             } => {
-                let s = actions::image_effect::DescribeInContextActionSurroundings::new(
+                let s = actions::image_effect::ActionDescribeInContextSurroundings::new(
                     s, handle, in_args,
                 );
                 T::handle_describe_in_context(&s)
@@ -257,7 +257,7 @@ impl<T: Plugin> PluginManager<T> {
                     .low_property_suite_v1()
                     .map_err(CommonActionError::from)?;
                 let s_ifx = host.low_image_effect_suite_v1()?;
-                let s = actions::image_effect::IsIdentityActionSurroundings::new(
+                let s = actions::image_effect::ActionIsIdentitySurroundings::new(
                     s, handle, in_args, out_args,
                 );
                 let instance_retriever =
@@ -306,145 +306,145 @@ pub trait Plugin {
 
     fn handle_begin_instance_changed(
         #[allow(unused_variables)]
-        s: &actions::image_effect::BeginInstanceChangedActionSurroundings,
-    ) -> actions::image_effect::BeginInstanceChangedActionResult {
+        s: &actions::image_effect::ActionBeginInstanceChangedSurroundings,
+    ) -> actions::image_effect::ActionBeginInstanceChangedResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_begin_instance_edit(
-        #[allow(unused_variables)] s: &actions::image_effect::BeginInstanceEditActionSurroundings,
-    ) -> actions::image_effect::BeginInstanceEditActionResult {
+        #[allow(unused_variables)] s: &actions::image_effect::ActionBeginInstanceEditSurroundings,
+    ) -> actions::image_effect::ActionBeginInstanceEditResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_create_instance(
-        s: &actions::image_effect::CreateInstanceActionSurroundings,
+        s: &actions::image_effect::ActionCreateInstanceSurroundings,
         instance_creator: &PluginInstanceCreator<'_, Self::Instance>,
-    ) -> actions::image_effect::CreateInstanceActionResult;
+    ) -> actions::image_effect::ActionCreateInstanceResult;
     fn handle_describe(
-        #[allow(unused_variables)] s: &actions::image_effect::DescribeActionSurroundings,
-    ) -> actions::image_effect::DescribeActionResult {
+        #[allow(unused_variables)] s: &actions::image_effect::ActionDescribeSurroundings,
+    ) -> actions::image_effect::ActionDescribeResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_destroy_instance(
-        #[allow(unused_variables)] s: &actions::image_effect::DestroyInstanceActionSurroundings,
+        #[allow(unused_variables)] s: &actions::image_effect::ActionDestroyInstanceSurroundings,
         instance_destroyer: &PluginInstanceDestroyer<'_, Self::Instance>,
-    ) -> actions::image_effect::DestroyInstanceActionResult {
+    ) -> actions::image_effect::ActionDestroyInstanceResult {
         let Some(instance) = instance_destroyer.destroy()? else {
             return Ok(CommonActionOutput::ReplyDefault);
         };
         instance.handle_destroy_instance(s)
     }
     fn handle_dialog(
-        #[allow(unused_variables)] s: &actions::image_effect::DialogActionSurroundings,
-    ) -> actions::image_effect::DialogActionResult {
+        #[allow(unused_variables)] s: &actions::image_effect::ActionDialogSurroundings,
+    ) -> actions::image_effect::ActionDialogResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_end_instance_changed(
-        #[allow(unused_variables)] s: &actions::image_effect::EndInstanceChangedActionSurroundings,
-    ) -> actions::image_effect::EndInstanceChangedActionResult {
+        #[allow(unused_variables)] s: &actions::image_effect::ActionEndInstanceChangedSurroundings,
+    ) -> actions::image_effect::ActionEndInstanceChangedResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_end_instance_edit(
-        #[allow(unused_variables)] s: &actions::image_effect::EndInstanceEditActionSurroundings,
-    ) -> actions::image_effect::EndInstanceEditActionResult {
+        #[allow(unused_variables)] s: &actions::image_effect::ActionEndInstanceEditSurroundings,
+    ) -> actions::image_effect::ActionEndInstanceEditResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_instance_changed(
-        #[allow(unused_variables)] s: &actions::image_effect::InstanceChangedActionSurroundings,
-    ) -> actions::image_effect::InstanceChangedActionResult {
+        #[allow(unused_variables)] s: &actions::image_effect::ActionInstanceChangedSurroundings,
+    ) -> actions::image_effect::ActionInstanceChangedResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_load(
-        #[allow(unused_variables)] s: &actions::image_effect::LoadActionSurroundings,
-    ) -> actions::image_effect::LoadActionResult {
+        #[allow(unused_variables)] s: &actions::image_effect::ActionLoadSurroundings,
+    ) -> actions::image_effect::ActionLoadResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_opengl_context_attached(
         #[allow(unused_variables)]
-        s: &actions::image_effect::OpenGLContextAttachedActionSurroundings,
-    ) -> actions::image_effect::OpenGLContextAttachedActionResult {
+        s: &actions::image_effect::ActionOpenGLContextAttachedSurroundings,
+    ) -> actions::image_effect::ActionOpenGLContextAttachedResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_opengl_context_detached(
         #[allow(unused_variables)]
-        s: &actions::image_effect::OpenGLContextDetachedActionSurroundings,
-    ) -> actions::image_effect::OpenGLContextDetachedActionResult {
+        s: &actions::image_effect::ActionOpenGLContextDetachedSurroundings,
+    ) -> actions::image_effect::ActionOpenGLContextDetachedResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_purge_caches(
-        #[allow(unused_variables)] s: &actions::image_effect::PurgeCachesActionSurroundings,
-    ) -> actions::image_effect::PurgeCachesActionResult {
+        #[allow(unused_variables)] s: &actions::image_effect::ActionPurgeCachesSurroundings,
+    ) -> actions::image_effect::ActionPurgeCachesResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_sync_private_data(
-        #[allow(unused_variables)] s: &actions::image_effect::SyncPrivateDataActionSurroundings,
-    ) -> actions::image_effect::SyncPrivateDataActionResult {
+        #[allow(unused_variables)] s: &actions::image_effect::ActionSyncPrivateDataSurroundings,
+    ) -> actions::image_effect::ActionSyncPrivateDataResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_unload(
-        #[allow(unused_variables)] s: &actions::image_effect::UnloadActionSurroundings,
-    ) -> actions::image_effect::UnloadActionResult {
+        #[allow(unused_variables)] s: &actions::image_effect::ActionUnloadSurroundings,
+    ) -> actions::image_effect::ActionUnloadResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_begin_sequence_render(
-        #[allow(unused_variables)] s: &actions::image_effect::BeginSequenceRenderActionSurroundings,
-    ) -> actions::image_effect::BeginSequenceRenderActionResult {
+        #[allow(unused_variables)] s: &actions::image_effect::ActionBeginSequenceRenderSurroundings,
+    ) -> actions::image_effect::ActionBeginSequenceRenderResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_describe_in_context(
-        #[allow(unused_variables)] s: &actions::image_effect::DescribeInContextActionSurroundings,
-    ) -> actions::image_effect::DescribeInContextActionResult {
+        #[allow(unused_variables)] s: &actions::image_effect::ActionDescribeInContextSurroundings,
+    ) -> actions::image_effect::ActionDescribeInContextResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_end_sequence_render(
-        #[allow(unused_variables)] s: &actions::image_effect::EndSequenceRenderActionSurroundings,
-    ) -> actions::image_effect::EndSequenceRenderActionResult {
+        #[allow(unused_variables)] s: &actions::image_effect::ActionEndSequenceRenderSurroundings,
+    ) -> actions::image_effect::ActionEndSequenceRenderResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_get_clip_preferences(
-        #[allow(unused_variables)] s: &actions::image_effect::GetClipPreferencesActionSurroundings,
-    ) -> actions::image_effect::GetClipPreferencesActionResult {
+        #[allow(unused_variables)] s: &actions::image_effect::ActionGetClipPreferencesSurroundings,
+    ) -> actions::image_effect::ActionGetClipPreferencesResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_get_frames_needed(
-        #[allow(unused_variables)] s: &actions::image_effect::GetFramesNeededActionSurroundings,
-    ) -> actions::image_effect::GetFramesNeededActionResult {
+        #[allow(unused_variables)] s: &actions::image_effect::ActionGetFramesNeededSurroundings,
+    ) -> actions::image_effect::ActionGetFramesNeededResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_get_output_colourspace(
         #[allow(unused_variables)]
-        s: &actions::image_effect::GetOutputColourspaceActionSurroundings,
-    ) -> actions::image_effect::GetOutputColourspaceActionResult {
+        s: &actions::image_effect::ActionGetOutputColourspaceSurroundings,
+    ) -> actions::image_effect::ActionGetOutputColourspaceResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_get_region_of_definition(
         #[allow(unused_variables)]
-        s: &actions::image_effect::GetRegionOfDefinitionActionSurroundings,
-    ) -> actions::image_effect::GetRegionOfDefinitionActionResult {
+        s: &actions::image_effect::ActionGetRegionOfDefinitionSurroundings,
+    ) -> actions::image_effect::ActionGetRegionOfDefinitionResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_get_regions_of_interest(
         #[allow(unused_variables)]
-        s: &actions::image_effect::GetRegionsOfInterestActionSurroundings,
-    ) -> actions::image_effect::GetRegionsOfInterestActionResult {
+        s: &actions::image_effect::ActionGetRegionsOfInterestSurroundings,
+    ) -> actions::image_effect::ActionGetRegionsOfInterestResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_get_time_domain(
-        #[allow(unused_variables)] s: &actions::image_effect::GetTimeDomainActionSurroundings,
-    ) -> actions::image_effect::GetTimeDomainActionResult {
+        #[allow(unused_variables)] s: &actions::image_effect::ActionGetTimeDomainSurroundings,
+    ) -> actions::image_effect::ActionGetTimeDomainResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
     fn handle_is_identity(
-        #[allow(unused_variables)] s: &actions::image_effect::IsIdentityActionSurroundings,
+        #[allow(unused_variables)] s: &actions::image_effect::ActionIsIdentitySurroundings,
         instance_retriever: &PluginInstanceRetriever<'_, Self::Instance>,
-    ) -> actions::image_effect::IsIdentityActionResult {
+    ) -> actions::image_effect::ActionIsIdentityResult {
         let Some(instance) = instance_retriever.retrieve()? else {
             return Ok(CommonActionOutput::ReplyDefault);
         };
         instance.handle_is_identity(s)
     }
     fn handle_render(
-        #[allow(unused_variables)] s: &actions::image_effect::RenderActionSurroundings,
-    ) -> actions::image_effect::RenderActionResult {
+        #[allow(unused_variables)] s: &actions::image_effect::ActionRenderSurroundings,
+    ) -> actions::image_effect::ActionRenderResult {
         Ok(CommonActionOutput::ReplyDefault)
     }
 

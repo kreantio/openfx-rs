@@ -39,18 +39,18 @@ impl<'a> BaseActionSurroundings<'a> {
     }
 }
 
-pub type BeginInstanceChangedActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type BeginInstanceChangedActionResult = CommonActionResult;
+pub type ActionBeginInstanceChangedSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionBeginInstanceChangedResult = CommonActionResult;
 
-pub type BeginInstanceEditActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type BeginInstanceEditActionResult = CommonActionResult;
+pub type ActionBeginInstanceEditSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionBeginInstanceEditResult = CommonActionResult;
 
-pub struct CreateInstanceActionSurroundings<'a> {
+pub struct ActionCreateInstanceSurroundings<'a> {
     base: &'a BaseActionSurroundings<'a>,
 
     low_image_effect_instance: &'a openfx::low_plugin::objects::ImageEffectInstance,
 }
-impl<'a> CreateInstanceActionSurroundings<'a> {
+impl<'a> ActionCreateInstanceSurroundings<'a> {
     pub fn new(
         base: &'a BaseActionSurroundings<'a>,
         low_handle: &'a openfx::low_plugin::objects::ImageEffectInstance,
@@ -77,14 +77,14 @@ impl<'a> CreateInstanceActionSurroundings<'a> {
         self.base.sys_out_args()
     }
 }
-pub type CreateInstanceActionResult = CommonActionResult;
+pub type ActionCreateInstanceResult = CommonActionResult;
 
-pub struct DescribeActionSurroundings<'a> {
+pub struct ActionDescribeSurroundings<'a> {
     base: &'a BaseActionSurroundings<'a>,
 
     low_image_effect_descriptor: &'a openfx::low_plugin::objects::ImageEffectDescriptor,
 }
-impl<'a> DescribeActionSurroundings<'a> {
+impl<'a> ActionDescribeSurroundings<'a> {
     pub fn new(
         base: &'a BaseActionSurroundings<'a>,
         low_handle: &'a openfx::low_plugin::objects::ImageEffectDescriptor,
@@ -111,14 +111,14 @@ impl<'a> DescribeActionSurroundings<'a> {
         self.base.sys_out_args()
     }
 }
-pub type DescribeActionResult = CommonActionResult;
+pub type ActionDescribeResult = CommonActionResult;
 
-pub struct DestroyInstanceActionSurroundings<'a> {
+pub struct ActionDestroyInstanceSurroundings<'a> {
     base: &'a BaseActionSurroundings<'a>,
 
     low_image_effect_instance: &'a openfx::low_plugin::objects::ImageEffectInstance,
 }
-impl<'a> DestroyInstanceActionSurroundings<'a> {
+impl<'a> ActionDestroyInstanceSurroundings<'a> {
     pub fn new(
         base: &'a BaseActionSurroundings<'a>,
         low_handle: &'a openfx::low_plugin::objects::ImageEffectInstance,
@@ -145,48 +145,48 @@ impl<'a> DestroyInstanceActionSurroundings<'a> {
         self.base.sys_out_args()
     }
 }
-pub type DestroyInstanceActionResult = CommonActionResult;
+pub type ActionDestroyInstanceResult = CommonActionResult;
 
-pub type DialogActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type DialogActionResult = CommonActionResult;
+pub type ActionDialogSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionDialogResult = CommonActionResult;
 
-pub type EndInstanceChangedActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type EndInstanceChangedActionResult = CommonActionResult;
+pub type ActionEndInstanceChangedSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionEndInstanceChangedResult = CommonActionResult;
 
-pub type EndInstanceEditActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type EndInstanceEditActionResult = CommonActionResult;
+pub type ActionEndInstanceEditSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionEndInstanceEditResult = CommonActionResult;
 
-pub type InstanceChangedActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type InstanceChangedActionResult = CommonActionResult;
+pub type ActionInstanceChangedSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionInstanceChangedResult = CommonActionResult;
 
-pub type LoadActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type LoadActionResult = CommonActionResult;
+pub type ActionLoadSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionLoadResult = CommonActionResult;
 
-pub type OpenGLContextAttachedActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type OpenGLContextAttachedActionResult = CommonActionResult;
+pub type ActionOpenGLContextAttachedSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionOpenGLContextAttachedResult = CommonActionResult;
 
-pub type OpenGLContextDetachedActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type OpenGLContextDetachedActionResult = CommonActionResult;
+pub type ActionOpenGLContextDetachedSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionOpenGLContextDetachedResult = CommonActionResult;
 
-pub type PurgeCachesActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type PurgeCachesActionResult = CommonActionResult;
+pub type ActionPurgeCachesSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionPurgeCachesResult = CommonActionResult;
 
-pub type SyncPrivateDataActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type SyncPrivateDataActionResult = CommonActionResult;
+pub type ActionSyncPrivateDataSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionSyncPrivateDataResult = CommonActionResult;
 
-pub type UnloadActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type UnloadActionResult = CommonActionResult;
+pub type ActionUnloadSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionUnloadResult = CommonActionResult;
 
-pub type BeginSequenceRenderActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type BeginSequenceRenderActionResult = CommonActionResult;
+pub type ActionBeginSequenceRenderSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionBeginSequenceRenderResult = CommonActionResult;
 
-pub struct DescribeInContextActionSurroundings<'a> {
+pub struct ActionDescribeInContextSurroundings<'a> {
     base: &'a BaseActionSurroundings<'a>,
 
     low_image_effect_descriptor: &'a openfx::low_plugin::objects::ImageEffectDescriptor,
     low_in_args: &'a openfx::low_plugin::actions::image_effect::ActionDescribeInContextIn,
 }
-impl<'a> DescribeInContextActionSurroundings<'a> {
+impl<'a> ActionDescribeInContextSurroundings<'a> {
     pub fn new(
         base: &'a BaseActionSurroundings<'a>,
         low_handle: &'a openfx::low_plugin::objects::ImageEffectDescriptor,
@@ -217,37 +217,37 @@ impl<'a> DescribeInContextActionSurroundings<'a> {
         self.base.sys_out_args()
     }
 }
-pub type DescribeInContextActionResult = CommonActionResult;
+pub type ActionDescribeInContextResult = CommonActionResult;
 
-pub type EndSequenceRenderActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type EndSequenceRenderActionResult = CommonActionResult;
+pub type ActionEndSequenceRenderSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionEndSequenceRenderResult = CommonActionResult;
 
-pub type GetClipPreferencesActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type GetClipPreferencesActionResult = CommonActionResult;
+pub type ActionGetClipPreferencesSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionGetClipPreferencesResult = CommonActionResult;
 
-pub type GetFramesNeededActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type GetFramesNeededActionResult = CommonActionResult;
+pub type ActionGetFramesNeededSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionGetFramesNeededResult = CommonActionResult;
 
-pub type GetOutputColourspaceActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type GetOutputColourspaceActionResult = CommonActionResult;
+pub type ActionGetOutputColourspaceSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionGetOutputColourspaceResult = CommonActionResult;
 
-pub type GetRegionOfDefinitionActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type GetRegionOfDefinitionActionResult = CommonActionResult;
+pub type ActionGetRegionOfDefinitionSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionGetRegionOfDefinitionResult = CommonActionResult;
 
-pub type GetRegionsOfInterestActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type GetRegionsOfInterestActionResult = CommonActionResult;
+pub type ActionGetRegionsOfInterestSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionGetRegionsOfInterestResult = CommonActionResult;
 
-pub type GetTimeDomainActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type GetTimeDomainActionResult = CommonActionResult;
+pub type ActionGetTimeDomainSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionGetTimeDomainResult = CommonActionResult;
 
-pub struct IsIdentityActionSurroundings<'a> {
+pub struct ActionIsIdentitySurroundings<'a> {
     base: &'a BaseActionSurroundings<'a>,
 
     low_image_effect_instance: &'a openfx::low_plugin::objects::ImageEffectInstance,
     low_in_args: &'a openfx::low_plugin::actions::image_effect::ActionIsIdentityIn,
     low_out_args: &'a openfx::low_plugin::actions::image_effect::ActionIsIdentityOut,
 }
-impl<'a> IsIdentityActionSurroundings<'a> {
+impl<'a> ActionIsIdentitySurroundings<'a> {
     pub fn new(
         base: &'a BaseActionSurroundings<'a>,
         low_handle: &'a openfx::low_plugin::objects::ImageEffectInstance,
@@ -280,7 +280,7 @@ impl<'a> IsIdentityActionSurroundings<'a> {
         self.low_out_args
     }
 }
-pub type IsIdentityActionResult = CommonActionResult;
+pub type ActionIsIdentityResult = CommonActionResult;
 
-pub type RenderActionSurroundings<'a> = BaseActionSurroundings<'a>;
-pub type RenderActionResult = CommonActionResult;
+pub type ActionRenderSurroundings<'a> = BaseActionSurroundings<'a>;
+pub type ActionRenderResult = CommonActionResult;

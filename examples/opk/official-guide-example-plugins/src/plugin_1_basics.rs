@@ -46,8 +46,8 @@ impl Plugin for PluginExampleBasics {
 
     /// The plugin's basic description routine.
     fn handle_describe(
-        s: &opk::actions::image_effect::DescribeActionSurroundings,
-    ) -> opk::actions::image_effect::DescribeActionResult {
+        s: &opk::actions::image_effect::ActionDescribeSurroundings,
+    ) -> opk::actions::image_effect::ActionDescribeResult {
         let descriptor = s.low_image_effect_descriptor();
 
         let s_prop = s.host().low_property_suite_v1()?;
@@ -81,8 +81,8 @@ impl Plugin for PluginExampleBasics {
 
     /// Describe the plugin in context.
     fn handle_describe_in_context(
-        s: &opk::actions::image_effect::DescribeInContextActionSurroundings,
-    ) -> opk::actions::image_effect::DescribeInContextActionResult {
+        s: &opk::actions::image_effect::ActionDescribeInContextSurroundings,
+    ) -> opk::actions::image_effect::ActionDescribeInContextResult {
         let descriptor = s.low_image_effect_descriptor();
         let in_args = s.low_in_args();
 
@@ -121,9 +121,9 @@ impl Plugin for PluginExampleBasics {
 
     /// Instance construction.
     fn handle_create_instance(
-        _s: &opk::actions::image_effect::CreateInstanceActionSurroundings,
+        _s: &opk::actions::image_effect::ActionCreateInstanceSurroundings,
         instance_creator: &opk::plugin_instance::PluginInstanceCreator<'_, Self::Instance>,
-    ) -> opk::actions::image_effect::CreateInstanceActionResult {
+    ) -> opk::actions::image_effect::ActionCreateInstanceResult {
         // attach some instance data to the effect handle, it can be anything
         instance_creator.create(PluginExampleBasicsInstance(String::from(
             "This is random instance data that could be anything you want.",
@@ -138,8 +138,8 @@ impl PluginInstance for PluginExampleBasicsInstance {
     /// Instance destruction.
     fn handle_destroy_instance(
         self,
-        _s: &opk::actions::image_effect::DestroyInstanceActionSurroundings,
-    ) -> opk::actions::image_effect::DestroyInstanceActionResult {
+        _s: &opk::actions::image_effect::ActionDestroyInstanceSurroundings,
+    ) -> opk::actions::image_effect::ActionDestroyInstanceResult {
         tracing::info!("My string: {}", self.0);
 
         Ok(CommonActionOutput::Ok)
@@ -149,8 +149,8 @@ impl PluginInstance for PluginExampleBasicsInstance {
     /// the image data?
     fn handle_is_identity(
         &self,
-        #[allow(unused_variables)] s: &opk::actions::image_effect::IsIdentityActionSurroundings,
-    ) -> opk::actions::image_effect::IsIdentityActionResult {
+        #[allow(unused_variables)] s: &opk::actions::image_effect::ActionIsIdentitySurroundings,
+    ) -> opk::actions::image_effect::ActionIsIdentityResult {
         let out_args = s.low_out_args();
 
         let s_prop = s.host().low_property_suite_v1()?;
