@@ -19,8 +19,8 @@ use std::collections::HashMap;
 
 use syn::ext::IdentExt as _;
 
-use crate::{
-    common::{ParameterType, SimpleType},
+use crate::shared::{
+    common_types::{ParameterType, SimpleType},
     utils,
 };
 

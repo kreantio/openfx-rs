@@ -1,7 +1,7 @@
 use proc_macro::TokenStream;
 use quote::quote;
 
-use crate::utils;
+use crate::shared::utils;
 
 /// This is copied from [`super::make_suite_struct::make_suite_struct`].
 pub fn make_object_struct(tokens: TokenStream) -> TokenStream {

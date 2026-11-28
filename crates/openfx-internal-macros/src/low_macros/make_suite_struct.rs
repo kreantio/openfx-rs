@@ -1,7 +1,7 @@
 use proc_macro::TokenStream;
 use quote::quote;
 
-use crate::utils;
+use crate::shared::utils;
 
 /// ## Note
 ///

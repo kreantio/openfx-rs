@@ -1,8 +1,8 @@
 use proc_macro::TokenStream;
 use quote::{quote, quote_spanned};
 
-use crate::{
-    common::{ParameterElementType, ParameterType},
+use crate::shared::{
+    common_types::{ParameterElementType, ParameterType},
     utils,
 };
 

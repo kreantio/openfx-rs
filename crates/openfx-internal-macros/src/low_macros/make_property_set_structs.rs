@@ -3,8 +3,8 @@ use std::collections::HashMap;
 use proc_macro::TokenStream;
 use quote::{quote, quote_spanned};
 
-use crate::{
-    common::{ParameterElementType, SimpleType},
+use crate::shared::{
+    common_types::{ParameterElementType, SimpleType},
     utils,
 };
 
