@@ -21,7 +21,7 @@ use syn::ext::IdentExt as _;
 
 use crate::{
     common::{ParameterType, SimpleType},
-    low_macros::utils,
+    utils,
 };
 
 /// ## Examples

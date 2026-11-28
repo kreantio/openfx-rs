@@ -1,7 +1,7 @@
 use proc_macro::TokenStream;
 use quote::quote;
 
-use crate::low_macros::utils::make_doc_see_sys;
+use crate::utils;
 
 /// This is copied from [`super::make_suite_struct::make_suite_struct`].
 pub fn make_object_struct(tokens: TokenStream) -> TokenStream {
@@ -10,7 +10,7 @@ pub fn make_object_struct(tokens: TokenStream) -> TokenStream {
         full_ident,
     } = syn::parse_macro_input!(tokens as Input);
 
-    let doc_see_sys = make_doc_see_sys(&[&full_ident.to_string()]);
+    let doc_see_sys = utils::make_doc_see_sys(&[&full_ident.to_string()]);
 
     quote! {
         #doc_see_sys

@@ -3,7 +3,7 @@ use quote::{quote, quote_spanned};
 
 use crate::{
     common::{ParameterElementType, ParameterType},
-    low_macros::utils::{self, make_doc_see_sys},
+    utils,
 };
 
 pub fn make_parameter_types(attr: TokenStream, item: TokenStream) -> TokenStream {
@@ -30,7 +30,7 @@ fn make_parameter_struct(output: &mut proc_macro2::TokenStream, input: &InputPar
     } = input;
 
     if let Some(rest) = simple_ident.to_string().strip_prefix("Param") {
-        output.extend(make_doc_see_sys(&[
+        output.extend(utils::make_doc_see_sys(&[
             "OfxParamHandle",
             &format!("kOfxParamType{rest}"),
         ]));

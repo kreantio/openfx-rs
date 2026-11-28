@@ -1,7 +1,7 @@
 use proc_macro::TokenStream;
 use quote::quote;
 
-use crate::low_macros::utils::{self, make_doc_see_sys};
+use crate::utils;
 
 pub fn impl_param_set_instance(attr: TokenStream, item: TokenStream) -> TokenStream {
     if let Err(error) = utils::err_if_attribute_is_not_empty(attr) {
@@ -21,7 +21,7 @@ pub fn impl_param_set_instance(attr: TokenStream, item: TokenStream) -> TokenStr
                 object_ty,
                 prop_set_ty,
             }) => {
-                let doc_see_sys = make_doc_see_sys(&[
+                let doc_see_sys = utils::make_doc_see_sys(&[
                     "OfxParameterSuiteV1::paramGetHandle",
                     &type_key.to_string(),
                 ]);
