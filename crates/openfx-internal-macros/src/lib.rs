@@ -1,5 +1,6 @@
 mod common;
 mod low_macros;
+mod opk_macros;
 mod utils;
 
 extern crate proc_macro;
@@ -53,4 +54,9 @@ pub fn low_impl_param_set_instance(attr: TokenStream, item: TokenStream) -> Toke
 #[proc_macro_attribute]
 pub fn low_impl_suite(attr: TokenStream, item: TokenStream) -> TokenStream {
     low_macros::impl_suite::impl_suite(attr, item)
+}
+
+#[proc_macro_attribute]
+pub fn opk_make_action_surroundings_structs(attr: TokenStream, item: TokenStream) -> TokenStream {
+    opk_macros::make_action_surroundings_structs::make_action_surroundings_structs(attr, item)
 }

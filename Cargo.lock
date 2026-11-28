@@ -671,6 +671,7 @@ name = "opk"
 version = "0.10.0"
 dependencies = [
  "openfx",
+ "openfx-internal-macros",
  "parking_lot",
  "snafu",
  "tracing",
