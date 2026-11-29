@@ -1,3 +1,27 @@
+//! ## Accessor variants
+//!
+//! ### `get` / `set`
+//!
+//! Get or set the first value of a property. These variants call their
+//! corresponding `get_at`/`set_at` variants internally.
+//!
+//! ###  `get_at` / `set_at`
+//!
+//! Get or set the value of a property at a given index. The signatures of these
+//! variants resemble those of the raw OpenFX functions without the `N` suffix.
+//!
+//! ### `get_array` / `set_array`
+//!
+//! Get or set the first `N` (const generic parameter) values of a property.
+//! These variants call the raw OpenFX functions with the `N` suffix.
+//!
+//! ### `get_n` / `set_n`
+//!
+//! Get or set the first `N` (the runtime length of the given slice) values of a
+//! property. The signatures of these variants are closer to those of the raw
+//! OpenFX functions with the `N` suffix than the `get_array`/`set_array`
+//! variants.
+
 #![allow(unused_parens, reason = "false positive")]
 
 use std::{
