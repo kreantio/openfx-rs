@@ -442,3 +442,78 @@ impl_accessor_methods!(
         low_to_sys_set = { (|x: Option<std::ptr::NonNull<::std::ffi::c_void>>| x.map_or(std::ptr::null_mut(), |s| s.as_ptr())) },
     },
 );
+
+#[openfx_internal_macros::low_impl_suite]
+impl PropertySuiteV1 {
+    #[doc = impl_accessor_methods!(@doc)]
+    #[no_sys_fn]
+    pub unsafe fn prop_get_string_ref_and_then<T>(
+        &self,
+        properties: OfxPropertySetHandle,
+        property: &CStr,
+        f: impl FnOnce(Option<&CStr>) -> T,
+    ) -> InboundResult<T> {
+        unsafe { self.prop_get_string_ref_at_and_then(properties, property, 0, f) }
+    }
+
+    #[doc = impl_accessor_methods!(@doc)]
+    pub unsafe fn prop_get_string_ref_at_and_then<T>(
+        &self,
+        properties: OfxPropertySetHandle,
+        property: &CStr,
+        index: c_int,
+        f: impl FnOnce(Option<&CStr>) -> T,
+    ) -> InboundResult<T> {
+        let sys_fn = unsafe { sys_fn!("propGetString") };
+
+        let mut value = std::mem::MaybeUninit::<*mut c_char>::uninit();
+
+        InboundResult::from_sys(unsafe {
+            sys_fn(properties, property.as_ptr(), index, value.as_mut_ptr())
+        })
+        .map_ok(|()| {
+            let value = unsafe { value.assume_init() };
+            let value = if value.is_null() {
+                None
+            } else {
+                Some(unsafe { CStr::from_ptr(value) })
+            };
+            f(value)
+        })
+    }
+
+    #[doc = impl_accessor_methods!(@doc)]
+    pub unsafe fn prop_get_string_ref_array_and_then<T, const N: usize>(
+        &self,
+        properties: OfxPropertySetHandle,
+        property: &CStr,
+        f: impl FnOnce([Option<&CStr>; N]) -> T,
+    ) -> InboundResult<T> {
+        let sys_fn = unsafe { sys_fn!("propGetStringN") };
+
+        let mut values = std::mem::MaybeUninit::<[*mut c_char; N]>::uninit();
+
+        InboundResult::from_sys(unsafe {
+            sys_fn(
+                properties,
+                property.as_ptr(),
+                N as c_int,
+                values.as_mut_ptr() as *mut _,
+            )
+        })
+        .map_ok(|()| {
+            let values = unsafe { values.assume_init() };
+            let values = values.map(|v| {
+                if v.is_null() {
+                    None
+                } else {
+                    Some(unsafe { CStr::from_ptr(v) })
+                }
+            });
+            f(values)
+        })
+    }
+
+    // The `get_n` variant retrieves values in place, which does not make sense
+    // for `*_and_then`.
+}

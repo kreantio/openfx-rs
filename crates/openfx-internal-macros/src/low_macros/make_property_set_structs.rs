@@ -121,6 +121,17 @@ fn make_property_setter(
 ) {
     let el_type = ty.element_type();
 
+    let doc_see_sys = make_doc_see_sys(&[&cname.to_string()]);
+    let doc = quote! {
+            #doc_see_sys
+            ///
+            /// ## Safety
+            ///
+            /// - `self.0` must be a valid handle of
+            ///   [`crate::sys_umbrella::OfxPropertySetHandle`].
+            /// - `suite` must be valid.
+    };
+
     for preset in el_type.make_impl_setter_presets() {
         let fn_name = syn::Ident::new(
             &format!(
@@ -169,17 +180,7 @@ fn make_property_setter(
             _ => quote! { value },
         };
 
-        let doc_see_sys = make_doc_see_sys(&[&cname.to_string()]);
-        let mut doc = quote! {
-                #doc_see_sys
-                ///
-                /// ## Safety
-                ///
-                /// - `self.0` must be a valid handle of
-                ///   [`crate::sys_umbrella::OfxPropertySetHandle`].
-                /// - `suite` must be valid.
-        };
-
+        let mut doc = doc.clone();
         if let Some(additional_safety_doc) = preset.additional_safety_doc() {
             doc.extend(quote! {
                 ///
@@ -207,6 +208,17 @@ fn make_property_getter(
     fn_name_suffix: &str,
 ) {
     let el_type = ty.element_type();
+
+    let doc_see_sys = make_doc_see_sys(&[&cname.to_string()]);
+    let doc = quote! {
+        #doc_see_sys
+        ///
+        /// ## Safety
+        ///
+        /// - `self.0` must be a valid handle of
+        ///   [`crate::sys_umbrella::OfxPropertySetHandle`].
+        /// - `suite` must be valid.
+    };
 
     for preset in el_type.make_impl_getter_presets() {
         let fn_name = syn::Ident::new(
@@ -236,7 +248,6 @@ fn make_property_getter(
 
         let simple_to_expressive_quote =
             preset.simple_type_to_expressive_type(quote! { value_simple });
-        let is_conversion_unnecessary = simple_to_expressive_quote.is_none();
         let simple_value_to_expressive_quote = match simple_to_expressive_quote {
             Some(simple_to_expressive_quote) => match &ty {
                 MonomorphizedContainerType::Scalar(_) => quote! { #simple_to_expressive_quote },
@@ -250,17 +261,7 @@ fn make_property_getter(
             _ => quote! { value_simple },
         };
 
-        let doc_see_sys = make_doc_see_sys(&[&cname.to_string()]);
-        let mut doc = quote! {
-            #doc_see_sys
-            ///
-            /// ## Safety
-            ///
-            /// - `self.0` must be a valid handle of
-            ///   [`crate::sys_umbrella::OfxPropertySetHandle`].
-            /// - `suite` must be valid.
-        };
-
+        let mut doc = doc.clone();
         if let Some(additional_safety_doc) = preset.additional_safety_doc() {
             doc.extend(quote! {
                 ///
@@ -278,14 +279,6 @@ fn make_property_getter(
                     }
                 },
             ),
-            MonomorphizedContainerType::Array(_, size) if is_conversion_unnecessary => output.extend(
-                quote! {
-                    #doc
-                    pub unsafe fn #fn_name(&self, suite: &crate::low_plugin::suites::PropertySuiteV1) -> crate::low::InboundResult<[#expressive_ty; #size]> {
-                        suite.#fn_name_on_suite::<#size>(self.sys_handle(), crate::sys_umbrella::#cname)
-                    }
-                }
-            ),
             MonomorphizedContainerType::Array(_, size) => output.extend(
                 quote! {
                     #doc
@@ -299,12 +292,103 @@ fn make_property_getter(
                 quote! {
                     #doc
                     pub unsafe fn #fn_name(&self, suite: &crate::low_plugin::suites::PropertySuiteV1) -> crate::low::InboundResult<::std::vec::Vec<#expressive_ty>> {
-
                         suite.prop_get_dimension(self.sys_handle(), crate::sys_umbrella::#cname)
                             .ok_and_then(|dimensions| {
                                 let mut value_simple = vec![Default::default(); dimensions as usize];
                                 suite.#fn_name_on_suite(self.sys_handle(), crate::sys_umbrella::#cname, &mut value_simple)
                                     .map_ok(|()| #simple_value_to_expressive_quote)
+                            })
+                    }
+                },
+            ),
+        }
+    }
+
+    for preset in el_type.make_impl_getter_and_then_presets() {
+        let fn_name = syn::Ident::new(
+            &format!("get_{}_ref_and_then", fn_name_suffix,),
+            simple_name.span(),
+        );
+
+        let fn_name_on_suite = syn::Ident::new(
+            &format!(
+                "prop_get_{}{}{}",
+                el_type.simple().name_snake_case().to_owned(),
+                preset
+                    .simple_type_suffix()
+                    .map_or(String::new(), |s| format!("_{s}")),
+                ty.as_name_suffix(),
+            ),
+            proc_macro2::Span::call_site(),
+        );
+
+        let expressive_ty = preset.expressive_type(el_type.ident());
+
+        let simple_to_expressive_ref_quote =
+            preset.simple_type_to_expressive_type(quote! { value_simple });
+        let simple_value_to_expressive_ref_quote = match simple_to_expressive_ref_quote {
+            Some(simple_to_expressive_quote) => match &ty {
+                MonomorphizedContainerType::Scalar(_) => quote! { #simple_to_expressive_quote },
+                MonomorphizedContainerType::Array(_, _) => {
+                    quote! { value_simple.map(|value_simple| #simple_to_expressive_quote) }
+                }
+                MonomorphizedContainerType::Slice(_) => {
+                    quote! { value_simple.into_iter().map(|value_simple| #simple_to_expressive_quote) }
+                }
+            },
+            _ => quote! { value_simple },
+        };
+
+        let mut doc = doc.clone();
+        if let Some(additional_safety_doc) = preset.additional_safety_doc() {
+            doc.extend(quote! {
+                ///
+            });
+            doc.extend(additional_safety_doc);
+        }
+
+        match &ty {
+            MonomorphizedContainerType::Scalar(_) => output.extend(quote! {
+                #doc
+                pub unsafe fn #fn_name<T>(
+                    &self,
+                    suite: &crate::low_plugin::suites::PropertySuiteV1,
+                    f: impl FnOnce(#expressive_ty) -> T,
+                ) -> crate::low::InboundResult<T> {
+                    suite.#fn_name_on_suite(self.sys_handle(), crate::sys_umbrella::#cname)
+                        .map_ok(|value_simple| {
+                            let value_ref = #simple_value_to_expressive_ref_quote;
+                            f(value_ref)
+                        })
+                }
+            }),
+            MonomorphizedContainerType::Array(_, size) => output.extend(quote! {
+                #doc
+                pub unsafe fn #fn_name<T>(
+                    &self,
+                    suite: &crate::low_plugin::suites::PropertySuiteV1,
+                    f: impl FnMut(#expressive_ty) -> T,
+                ) -> crate::low::InboundResult<[T; #size]> {
+                    suite.#fn_name_on_suite::<#size>(self.sys_handle(), crate::sys_umbrella::#cname)
+                        .map_ok(|value_simple| {
+                            let value_ref = #simple_value_to_expressive_ref_quote;
+                            value_ref.map(f)
+                        })
+                }
+            }),
+            MonomorphizedContainerType::Slice(_) => output.extend(
+                quote! {
+                    #doc
+                    pub unsafe fn #fn_name<T>(
+                        &self,
+                        suite: &crate::low_plugin::suites::PropertySuiteV1,
+                        f: impl FnMut(#expressive_ty) -> T,
+                    ) -> crate::low::InboundResult<::std::vec::Vec<T>> {
+                        suite.prop_get_dimension(self.sys_handle(), crate::sys_umbrella::#cname)
+                            .ok_and_then(|dimensions| {
+                                let mut value_simple = vec![Default::default(); dimensions as usize];
+                                suite.#fn_name_on_suite(self.sys_handle(), crate::sys_umbrella::#cname, &mut value_simple)
+                                    .map_ok(|()| #simple_value_to_expressive_ref_quote.map(f).collect())
                             })
                     }
                 },
@@ -411,6 +495,18 @@ impl ExpressiveType {
             ExpressiveType::Pointer(_) => vec![Box::new(ImplAccessorsPresetPointer)],
         }
     }
+    fn make_impl_getter_and_then_presets(&self) -> Vec<Box<dyn ImplGetterAndThenPreset>> {
+        match self {
+            ExpressiveType::Int(_) => vec![],
+            ExpressiveType::Double(_) => vec![],
+            ExpressiveType::Enum(_, name) => {
+                vec![Box::new(ImplGetterAndThenPresetEnum { name: name.clone() })]
+            }
+            ExpressiveType::Bool(_) => vec![],
+            ExpressiveType::String(_) => vec![Box::new(ImplGetterAndThenPresetString)],
+            ExpressiveType::Pointer(_) => vec![],
+        }
+    }
 }
 
 trait ImplSetterPreset {
@@ -470,6 +566,32 @@ trait ImplGetterPreset {
     fn expressive_type(&self, ident: &syn::Ident) -> proc_macro2::TokenStream;
     /// A quote of the expression that converts the simple type into the
     /// expressive type.
+    ///
+    /// Returning `None` means that the two types are identical, therefore no
+    /// conversion is needed.
+    fn simple_type_to_expressive_type(
+        &self,
+        _simple_val: proc_macro2::TokenStream,
+    ) -> Option<proc_macro2::TokenStream> {
+        None
+    }
+}
+
+trait ImplGetterAndThenPreset {
+    /// See [`ImplSetterPreset::simple_type_suffix`].
+    fn simple_type_suffix(&self) -> Option<&'static str> {
+        None
+    }
+    fn additional_safety_doc(&self) -> Option<proc_macro2::TokenStream> {
+        None
+    }
+    #[expect(unused)]
+    fn simple_type(&self) -> SimpleType;
+    /// The expressive type used in the `low` layer, i.e., the type of the value
+    /// retrieved from the getter function that this preset adds.
+    fn expressive_type(&self, ident: &syn::Ident) -> proc_macro2::TokenStream;
+    /// A quote of the expression that converts the simple type into the
+    /// reference of the expressive type.
     ///
     /// Returning `None` means that the two types are identical, therefore no
     /// conversion is needed.
@@ -648,6 +770,26 @@ impl ImplGetterPreset for ImplGetterPresetStringOwned {
     }
 }
 
+struct ImplGetterAndThenPresetString;
+impl ImplGetterAndThenPreset for ImplGetterAndThenPresetString {
+    fn simple_type_suffix(&self) -> Option<&'static str> {
+        ImplAccessorsPresetString::SIMPLE_TYPE_SUFFIX
+    }
+    fn simple_type(&self) -> SimpleType {
+        SimpleType::new_string()
+    }
+    fn expressive_type(&self, ident: &syn::Ident) -> proc_macro2::TokenStream {
+        let cstr = quote_spanned! { ident.span() => CStr };
+        quote! { ::std::option::Option<&::std::ffi::#cstr> }
+    }
+    fn simple_type_to_expressive_type(
+        &self,
+        simple_val: proc_macro2::TokenStream,
+    ) -> Option<proc_macro2::TokenStream> {
+        Some(quote! { #simple_val.map(|s| unsafe { ::std::ffi::CStr::from_ptr(s.as_ptr()) }) })
+    }
+}
+
 struct ImplAccessorsPresetEnum {
     name: syn::Ident,
 }
@@ -690,6 +832,33 @@ impl ImplGetterPreset for ImplAccessorsPresetEnum {
         let known = quote_spanned! { name.span() => crate::low::enums::#name };
         Some(
             quote! { unsafe { crate::low_plugin::property_sets::LosslessEnumProperty::<#known>::from_ptr(#simple_val) } },
+        )
+    }
+}
+
+struct ImplGetterAndThenPresetEnum {
+    name: syn::Ident,
+}
+impl ImplGetterAndThenPreset for ImplGetterAndThenPresetEnum {
+    fn simple_type_suffix(&self) -> Option<&'static str> {
+        ImplAccessorsPresetString::SIMPLE_TYPE_SUFFIX
+    }
+    fn simple_type(&self) -> SimpleType {
+        SimpleType::new_string()
+    }
+    fn expressive_type(&self, ident: &syn::Ident) -> proc_macro2::TokenStream {
+        let name = &self.name;
+        let known = quote_spanned! { ident.span() => crate::low::enums::#name };
+        quote! { crate::low_plugin::property_sets::LosslessEnumPropertyRef<'_, #known> }
+    }
+    fn simple_type_to_expressive_type(
+        &self,
+        simple_val: proc_macro2::TokenStream,
+    ) -> Option<proc_macro2::TokenStream> {
+        let name = &self.name;
+        let known = quote_spanned! { name.span() => crate::low::enums::#name };
+        Some(
+            quote! { unsafe { crate::low_plugin::property_sets::LosslessEnumPropertyRef::<'_, #known>::from_ptr(#simple_val) } },
         )
     }
 }
