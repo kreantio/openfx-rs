@@ -218,6 +218,13 @@ mod impl_lossless_enum_property_ref {
             }
         }
 
+        pub fn as_c_str(&self) -> Option<&CStr> {
+            match self {
+                Self::Known(value) => Some(value.as_c_str()),
+                Self::UnknownDontUseThisDirectly(cstr) => *cstr,
+            }
+        }
+
         pub fn to_owned(&self) -> LosslessEnumPropertyOwned<T> {
             match self {
                 Self::Known(value) => LosslessEnumPropertyOwned::Known(*value),
@@ -233,6 +240,15 @@ mod impl_lossless_enum_property_ref {
             match self {
                 Self::Known(value) => value.as_c_str() == val,
                 Self::UnknownDontUseThisDirectly(cstr) => cstr.is_some_and(|cstr| cstr == val),
+            }
+        }
+    }
+
+    impl<T: KnownEnumProperty> PartialEq<T> for LosslessEnumPropertyRef<'_, T> {
+        fn eq(&self, other: &T) -> bool {
+            match self {
+                Self::Known(value) => value == other,
+                Self::UnknownDontUseThisDirectly(_) => false,
             }
         }
     }
