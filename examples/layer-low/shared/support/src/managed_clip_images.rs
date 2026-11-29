@@ -7,7 +7,7 @@ use openfx::{
     },
     low_plugin::{
         objects::ImageClipInstance,
-        property_sets::{ImageInstancePropertySet, LosslessEnumPropertyOwned},
+        property_sets::{ImageInstancePropertySet, LosslessEnumPropertyRef},
         suites::ImageEffectSuiteV1,
     },
     sys::core::{OfxRectI, OfxTime},
@@ -93,29 +93,39 @@ impl ManagedClipImageBase {
         // figure out the data types
 
         // how many components per pixel?
-        let n_comps = match unsafe { props.get_image_effect_components_owned(s_prop) }
-            .ok_or(StatusError::Failed)?
-        {
-            LosslessEnumPropertyOwned::Known(ImageEffectPropComponents::Alpha) => 1,
-            LosslessEnumPropertyOwned::Known(ImageEffectPropComponents::RGB) => 3,
-            LosslessEnumPropertyOwned::Known(ImageEffectPropComponents::RGBA) => 4,
-            x => {
-                tracing::error!("Unsupported image effect components: {:?}", x.as_c_str());
-                return Err(StatusError::ErrUnsupported);
-            }
+        let Some(n_comps) = unsafe {
+            use LosslessEnumPropertyRef::Known;
+            props.get_image_effect_components_ref_and_then(s_prop, |n_comps| match n_comps {
+                Known(ImageEffectPropComponents::Alpha) => Some(1),
+                Known(ImageEffectPropComponents::RGB) => Some(3),
+                Known(ImageEffectPropComponents::RGBA) => Some(4),
+                x => {
+                    tracing::error!("Unsupported image effect components: {:?}", x.as_c_str());
+                    None
+                }
+            })
+        }
+        .ok_or(StatusError::Failed)?
+        else {
+            return Err(StatusError::ErrUnsupported);
         };
 
         // what is the data type
-        let pixel_depth = match unsafe { props.get_image_effect_pixel_depth_owned(s_prop) }
-            .ok_or(StatusError::Failed)?
-        {
-            LosslessEnumPropertyOwned::Known(ImageEffectPropPixelDepth::Byte) => BitDepth::Byte,
-            LosslessEnumPropertyOwned::Known(ImageEffectPropPixelDepth::Short) => BitDepth::Short,
-            LosslessEnumPropertyOwned::Known(ImageEffectPropPixelDepth::Float) => BitDepth::Float,
-            x => {
-                tracing::error!("Unsupported image effect pixel depth: {:?}", x.as_c_str());
-                return Err(StatusError::ErrUnsupported);
-            }
+        let Some(pixel_depth) = unsafe {
+            use LosslessEnumPropertyRef::Known;
+            props.get_image_effect_pixel_depth_ref_and_then(s_prop, |depth| match depth {
+                Known(ImageEffectPropPixelDepth::Byte) => Some(BitDepth::Byte),
+                Known(ImageEffectPropPixelDepth::Short) => Some(BitDepth::Short),
+                Known(ImageEffectPropPixelDepth::Float) => Some(BitDepth::Float),
+                x => {
+                    tracing::error!("Unsupported image effect pixel depth: {:?}", x.as_c_str());
+                    None
+                }
+            })
+        }
+        .ok_or(StatusError::Failed)?
+        else {
+            return Err(StatusError::ErrUnsupported);
         };
 
         let bounds = unsafe { props.get_image_bounds(s_prop) }.ok_or(StatusError::Failed)?;
