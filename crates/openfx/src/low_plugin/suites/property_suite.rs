@@ -97,6 +97,15 @@ macro_rules! impl_accessor_methods {
  - The type of `property`'s value must match the type this function
    is specialized for."#
     };
+    (@doc_additional string_and_then) => {
+r#"
+
+The value passed to `f` is a value string managed by the host,
+therefore, host functions must not be called inside `f`.
+[According to the OpenFX reference](https://openfx.readthedocs.io/en/main/Reference/ofxCoreAPI.html):
+> The scope of the \[value\] string’s validity is until the next
+> OFX API function is called."#
+    };
     (@convert_fn @sys_get_to_low { sys_get_to_low = { $sys_get_to_low:expr }, low_to_sys_set = { $low_to_sys_set:expr }, }) => {
         $sys_get_to_low
     };
@@ -446,6 +455,7 @@ impl_accessor_methods!(
 #[openfx_internal_macros::low_impl_suite]
 impl PropertySuiteV1 {
     #[doc = impl_accessor_methods!(@doc)]
+    #[doc = impl_accessor_methods!(@doc_additional string_and_then)]
     #[no_sys_fn]
     pub unsafe fn prop_get_string_ref_and_then<T>(
         &self,
@@ -457,6 +467,7 @@ impl PropertySuiteV1 {
     }
 
     #[doc = impl_accessor_methods!(@doc)]
+    #[doc = impl_accessor_methods!(@doc_additional string_and_then)]
     pub unsafe fn prop_get_string_ref_at_and_then<T>(
         &self,
         properties: OfxPropertySetHandle,
@@ -483,6 +494,7 @@ impl PropertySuiteV1 {
     }
 
     #[doc = impl_accessor_methods!(@doc)]
+    #[doc = impl_accessor_methods!(@doc_additional string_and_then)]
     pub unsafe fn prop_get_string_ref_array_and_then<T, const N: usize>(
         &self,
         properties: OfxPropertySetHandle,

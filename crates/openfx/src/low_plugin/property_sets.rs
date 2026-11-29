@@ -183,7 +183,8 @@ mod impl_lossless_enum_property_ref {
         ///
         /// `ptr` must either:
         /// - be `None`, or
-        /// - be valid and point to a null-terminated C string.
+        /// - point to a null-terminated C string and remain valid for the
+        ///   entire lifetime `'a`.
         ///
         /// See the Safety section of [`LosslessEnumProperty`] for more information.
         pub unsafe fn from_ptr(ptr: Option<NonNull<c_char>>) -> Self {

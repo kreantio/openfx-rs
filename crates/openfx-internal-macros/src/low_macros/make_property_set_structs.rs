@@ -105,7 +105,8 @@ fn make_property_accessors(
         make_property_resetter(output, prop, &cname);
     }
     if write.is_host() {
-        make_property_getter(output, &prop.simple_name, &cname, &ty, &fn_name_suffix);
+        make_property_getter_for_regular(output, &prop.simple_name, &cname, &ty, &fn_name_suffix);
+        make_property_getter_for_and_then(output, &prop.simple_name, &cname, &ty, &fn_name_suffix);
         make_property_dimensions_getter(output, prop, &cname);
     }
 
@@ -200,7 +201,7 @@ fn make_property_setter(
     }
 }
 
-fn make_property_getter(
+fn make_property_getter_for_regular(
     output: &mut proc_macro2::TokenStream,
     simple_name: &syn::Ident,
     cname: &syn::Ident,
@@ -303,6 +304,27 @@ fn make_property_getter(
             ),
         }
     }
+}
+
+fn make_property_getter_for_and_then(
+    output: &mut proc_macro2::TokenStream,
+    simple_name: &syn::Ident,
+    cname: &syn::Ident,
+    ty: &MonomorphizedContainerType,
+    fn_name_suffix: &str,
+) {
+    let el_type = ty.element_type();
+
+    let doc_see_sys = make_doc_see_sys(&[&cname.to_string()]);
+    let doc = quote! {
+        #doc_see_sys
+        ///
+        /// ## Safety
+        ///
+        /// - `self.0` must be a valid handle of
+        ///   [`crate::sys_umbrella::OfxPropertySetHandle`].
+        /// - `suite` must be valid.
+    };
 
     for preset in el_type.make_impl_getter_and_then_presets() {
         let fn_name = syn::Ident::new(
@@ -775,6 +797,15 @@ impl ImplGetterAndThenPreset for ImplGetterAndThenPresetString {
     fn simple_type_suffix(&self) -> Option<&'static str> {
         ImplAccessorsPresetString::SIMPLE_TYPE_SUFFIX
     }
+    fn additional_safety_doc(&self) -> Option<proc_macro2::TokenStream> {
+        Some(quote! {
+            /// The value passed to `f` is a value string managed by the host,
+            /// therefore, host functions must not be called inside `f`.
+            /// [According to the OpenFX reference](https://openfx.readthedocs.io/en/main/Reference/ofxCoreAPI.html):
+            /// > The scope of the \[value\] string’s validity is until the next
+            /// > OFX API function is called.
+        })
+    }
     fn simple_type(&self) -> SimpleType {
         SimpleType::new_string()
     }
@@ -842,6 +873,16 @@ struct ImplGetterAndThenPresetEnum {
 impl ImplGetterAndThenPreset for ImplGetterAndThenPresetEnum {
     fn simple_type_suffix(&self) -> Option<&'static str> {
         ImplAccessorsPresetString::SIMPLE_TYPE_SUFFIX
+    }
+    fn additional_safety_doc(&self) -> Option<proc_macro2::TokenStream> {
+        Some(quote! {
+            /// If the unknown variant, which internally holds a value string
+            /// managed by the host, is involved, host functions must not be
+            /// called inside `f`.
+            /// [According to the OpenFX reference](https://openfx.readthedocs.io/en/main/Reference/ofxCoreAPI.html):
+            /// > The scope of the \[value\] string’s validity is until the next
+            /// > OFX API function is called.
+        })
     }
     fn simple_type(&self) -> SimpleType {
         SimpleType::new_string()
