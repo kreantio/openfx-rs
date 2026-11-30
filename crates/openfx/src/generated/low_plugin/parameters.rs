@@ -43,176 +43,176 @@ mod __ {
     struct ParamBytesPropertySet {}
     # [propset (monomorphization = { type = [Int ; 1] , allow_list = [param_default] } , write = plugin , refs = ParamsAllButGroupPage + ParamsCommon + ParamsValue)]
     struct ParamChoicePropertySet {
-        # [prop (@ OfxParamPropChoiceOption)]
+        #[prop(::kOfxParamPropChoiceOption)]
         param_choice_option: [String],
-        # [prop (@ OfxParamPropChoiceOrder)]
+        #[prop(::kOfxParamPropChoiceOrder)]
         param_choice_order: [Int],
     }
     # [propset (monomorphization = { type = [String ; 1] , allow_list = [param_default] } , write = plugin , refs = ParamsAllButGroupPage + ParamsCommon + ParamsValue)]
     struct ParamCustomPropertySet {
-        # [prop (@ OfxParamPropCustomInterpCallbackV1)]
+        #[prop(::kOfxParamPropCustomInterpCallbackV1)]
         param_custom_interp_callback_v1: Pointer,
     }
     # [propset (monomorphization = { type = [Double ; 1] , allow_list = [param_default , param_display_max , param_display_min , param_max , param_min] } , write = plugin , refs = ParamsAllButGroupPage + ParamsCommon + ParamsDouble + ParamsNumeric + ParamsValue)]
     struct ParamDoublePropertySet {
-        # [prop (@ OfxParamPropDefaultCoordinateSystem)]
+        #[prop(::kOfxParamPropDefaultCoordinateSystem)]
         param_default_coordinate_system: ty_enum!(ParamPropDefaultCoordinateSystem),
-        # [prop (@ OfxParamPropDoubleType)]
+        #[prop(::kOfxParamPropDoubleType)]
         param_double_type: ty_enum!(ParamPropDoubleType),
-        # [prop (@ OfxParamPropShowTimeMarker)]
+        #[prop(::kOfxParamPropShowTimeMarker)]
         param_show_time_marker: Bool,
     }
     # [propset (monomorphization = { type = [Double ; 2] , allow_list = [param_default , param_display_max , param_display_min , param_max , param_min] } , write = plugin , refs = ParamsAllButGroupPage + ParamsCommon + ParamsDouble + ParamsNumeric + ParamsValue)]
     struct ParamDouble2DPropertySet {
-        # [prop (@ OfxParamPropDefaultCoordinateSystem)]
+        #[prop(::kOfxParamPropDefaultCoordinateSystem)]
         param_default_coordinate_system: ty_enum!(ParamPropDefaultCoordinateSystem),
-        # [prop (@ OfxParamPropDimensionLabel)]
+        #[prop(::kOfxParamPropDimensionLabel)]
         param_dimension_label: [String],
-        # [prop (@ OfxParamPropDoubleType)]
+        #[prop(::kOfxParamPropDoubleType)]
         param_double_type: ty_enum!(ParamPropDoubleType),
     }
     # [propset (monomorphization = { type = [Double ; 3] , allow_list = [param_default , param_display_max , param_display_min , param_max , param_min] } , write = plugin , refs = ParamsAllButGroupPage + ParamsCommon + ParamsDouble + ParamsNumeric + ParamsValue)]
     struct ParamDouble3DPropertySet {
-        # [prop (@ OfxParamPropDefaultCoordinateSystem)]
+        #[prop(::kOfxParamPropDefaultCoordinateSystem)]
         param_default_coordinate_system: ty_enum!(ParamPropDefaultCoordinateSystem),
-        # [prop (@ OfxParamPropDimensionLabel)]
+        #[prop(::kOfxParamPropDimensionLabel)]
         param_dimension_label: [String],
-        # [prop (@ OfxParamPropDoubleType)]
+        #[prop(::kOfxParamPropDoubleType)]
         param_double_type: ty_enum!(ParamPropDoubleType),
     }
     # [propset (monomorphization = { type = None , allow_list = [] } , write = plugin , refs = ParamsCommon)]
     struct ParamGroupPropertySet {
-        # [prop (@ OfxParamPropGroupOpen)]
+        #[prop(::kOfxParamPropGroupOpen)]
         param_group_open: Bool,
     }
     # [propset (monomorphization = { type = [Int ; 1] , allow_list = [param_default , param_display_max , param_display_min , param_max , param_min] } , write = plugin , refs = ParamsAllButGroupPage + ParamsCommon + ParamsNumeric + ParamsValue)]
     struct ParamIntegerPropertySet {}
     # [propset (monomorphization = { type = [Int ; 2] , allow_list = [param_default , param_display_max , param_display_min , param_max , param_min] } , write = plugin , refs = ParamsAllButGroupPage + ParamsCommon + ParamsNumeric + ParamsValue)]
     struct ParamInteger2DPropertySet {
-        # [prop (@ OfxParamPropDimensionLabel)]
+        #[prop(::kOfxParamPropDimensionLabel)]
         param_dimension_label: [String],
     }
     # [propset (monomorphization = { type = [Int ; 3] , allow_list = [param_default , param_display_max , param_display_min , param_max , param_min] } , write = plugin , refs = ParamsAllButGroupPage + ParamsCommon + ParamsNumeric + ParamsValue)]
     struct ParamInteger3DPropertySet {
-        # [prop (@ OfxParamPropDimensionLabel)]
+        #[prop(::kOfxParamPropDimensionLabel)]
         param_dimension_label: [String],
     }
     # [propset (monomorphization = { type = None , allow_list = [] } , write = plugin , refs = ParamsCommon)]
     struct ParamPagePropertySet {
-        # [prop (@ OfxParamPropPageChild)]
+        #[prop(::kOfxParamPropPageChild)]
         param_page_child: [String],
     }
     # [propset (monomorphization = { type = None , allow_list = [] } , write = plugin , refs = ParamsAllButGroupPage + ParamsCommon)]
     struct ParamPushButtonPropertySet {}
     # [propset (monomorphization = { type = [Double ; 3] , allow_list = [param_default , param_display_max , param_display_min , param_max , param_min] } , write = plugin , refs = ParamsAllButGroupPage + ParamsCommon + ParamsNumeric + ParamsValue)]
     struct ParamRGBPropertySet {
-        # [prop (@ OfxParamPropColourManagement)]
+        #[prop(::kOfxParamPropColourManagement)]
         param_colour_management: ty_enum!(ParamPropColourManagement),
     }
     # [propset (monomorphization = { type = [Double ; 4] , allow_list = [param_default , param_display_max , param_display_min , param_max , param_min] } , write = plugin , refs = ParamsAllButGroupPage + ParamsCommon + ParamsNumeric + ParamsValue)]
     struct ParamRGBAPropertySet {
-        # [prop (@ OfxParamPropColourManagement)]
+        #[prop(::kOfxParamPropColourManagement)]
         param_colour_management: ty_enum!(ParamPropColourManagement),
     }
     # [propset (monomorphization = { type = [String ; 1] , allow_list = [param_default] } , write = plugin , refs = ParamsAllButGroupPage + ParamsCommon + ParamsValue)]
     struct ParamStrChoicePropertySet {
-        # [prop (@ OfxParamPropChoiceEnum)]
+        #[prop(::kOfxParamPropChoiceEnum)]
         param_choice_enum: [String],
-        # [prop (@ OfxParamPropChoiceOption)]
+        #[prop(::kOfxParamPropChoiceOption)]
         param_choice_option: [String],
     }
     # [propset (monomorphization = { type = [String ; 1] , allow_list = [param_default] } , write = plugin , refs = ParamsAllButGroupPage + ParamsCommon + ParamsValue)]
     struct ParamStringPropertySet {
-        # [prop (@ OfxParamPropStringFilePathExists)]
+        #[prop(::kOfxParamPropStringFilePathExists)]
         param_string_file_path_exists: Bool,
-        # [prop (@ OfxParamPropStringMode)]
+        #[prop(::kOfxParamPropStringMode)]
         param_string_mode: ty_enum!(ParamPropStringMode),
     }
     #[propsetdefs]
     mod __ {
         #[propsetdef]
         struct ParamsAllButGroupPage {
-            # [prop (write = host , @ OfxParamPropHasHostOverlayHandle)]
+            # [prop (write = host , :: kOfxParamPropHasHostOverlayHandle)]
             param_has_host_overlay_handle: Bool,
-            # [prop (@ OfxParamPropInteractMinimumSize)]
+            #[prop(::kOfxParamPropInteractMinimumSize)]
             param_interact_minimum_size: [Double; 2],
-            # [prop (@ OfxParamPropInteractPreferedSize)]
+            #[prop(::kOfxParamPropInteractPreferedSize)]
             param_interact_prefered_size: [Int; 2],
-            # [prop (@ OfxParamPropInteractSize)]
+            #[prop(::kOfxParamPropInteractSize)]
             param_interact_size: [Double; 2],
-            # [prop (@ OfxParamPropInteractSizeAspect)]
+            #[prop(::kOfxParamPropInteractSizeAspect)]
             param_interact_size_aspect: Double,
-            # [prop (@ OfxParamPropInteractV1)]
+            #[prop(::kOfxParamPropInteractV1)]
             param_interact_v1: Pointer,
-            # [prop (@ OfxParamPropUseHostOverlayHandle)]
+            #[prop(::kOfxParamPropUseHostOverlayHandle)]
             param_use_host_overlay_handle: Bool,
         }
         #[propsetdef]
         struct ParamsCommon {
-            # [prop (@ OfxParamPropDataPtr)]
+            #[prop(::kOfxParamPropDataPtr)]
             param_data_ptr: Pointer,
-            # [prop (@ OfxParamPropEnabled)]
+            #[prop(::kOfxParamPropEnabled)]
             param_enabled: Bool,
-            # [prop (@ OfxParamPropHint)]
+            #[prop(::kOfxParamPropHint)]
             param_hint: String,
-            # [prop (@ OfxParamPropParent)]
+            #[prop(::kOfxParamPropParent)]
             param_parent: String,
-            # [prop (@ OfxParamPropScriptName)]
+            #[prop(::kOfxParamPropScriptName)]
             param_script_name: String,
-            # [prop (@ OfxParamPropSecret)]
+            #[prop(::kOfxParamPropSecret)]
             param_secret: Bool,
-            # [prop (@ OfxParamPropType)]
+            #[prop(::kOfxParamPropType)]
             param_type: String,
-            # [prop (@ OfxPropIcon)]
+            #[prop(::kOfxPropIcon)]
             icon: [String; 2],
-            # [prop (@ OfxPropLabel)]
+            #[prop(::kOfxPropLabel)]
             label: String,
-            # [prop (@ OfxPropLongLabel)]
+            #[prop(::kOfxPropLongLabel)]
             long_label: String,
-            # [prop (@ OfxPropName)]
+            #[prop(::kOfxPropName)]
             name: String,
-            # [prop (@ OfxPropShortLabel)]
+            #[prop(::kOfxPropShortLabel)]
             short_label: String,
-            # [prop (@ OfxPropType)]
+            #[prop(::kOfxPropType)]
             r#type: String,
         }
         #[propsetdef]
         struct ParamsDouble {
-            # [prop (@ OfxParamPropDigits)]
+            #[prop(::kOfxParamPropDigits)]
             param_digits: Int,
-            # [prop (@ OfxParamPropIncrement)]
+            #[prop(::kOfxParamPropIncrement)]
             param_increment: Double,
         }
         #[propsetdef]
         struct ParamsNumeric {
-            # [prop (@ OfxParamPropDisplayMax)]
+            #[prop(::kOfxParamPropDisplayMax)]
             param_display_max: [ty_one_of!(Int | Double)],
-            # [prop (@ OfxParamPropDisplayMin)]
+            #[prop(::kOfxParamPropDisplayMin)]
             param_display_min: [ty_one_of!(Int | Double)],
-            # [prop (@ OfxParamPropMax)]
+            #[prop(::kOfxParamPropMax)]
             param_max: [ty_one_of!(Int | Double)],
-            # [prop (@ OfxParamPropMin)]
+            #[prop(::kOfxParamPropMin)]
             param_min: [ty_one_of!(Int | Double)],
         }
         #[propsetdef]
         struct ParamsValue {
-            # [prop (@ OfxParamPropAnimates)]
+            #[prop(::kOfxParamPropAnimates)]
             param_animates: Bool,
-            # [prop (@ OfxParamPropCacheInvalidation)]
+            #[prop(::kOfxParamPropCacheInvalidation)]
             param_cache_invalidation: ty_enum!(ParamPropCacheInvalidation),
-            # [prop (@ OfxParamPropCanUndo)]
+            #[prop(::kOfxParamPropCanUndo)]
             param_can_undo: Bool,
-            # [prop (@ OfxParamPropDefault)]
+            #[prop(::kOfxParamPropDefault)]
             param_default: [ty_one_of!(Int | Double | String | Pointer)],
-            # [prop (@ OfxParamPropEvaluateOnChange)]
+            #[prop(::kOfxParamPropEvaluateOnChange)]
             param_evaluate_on_change: Bool,
-            # [prop (write = host , @ OfxParamPropIsAnimating)]
+            # [prop (write = host , :: kOfxParamPropIsAnimating)]
             param_is_animating: Bool,
-            # [prop (write = host , @ OfxParamPropIsAutoKeying)]
+            # [prop (write = host , :: kOfxParamPropIsAutoKeying)]
             param_is_auto_keying: Bool,
-            # [prop (@ OfxParamPropPersistant)]
+            #[prop(::kOfxParamPropPersistant)]
             param_persistant: Bool,
-            # [prop (@ OfxParamPropPluginMayWrite)]
+            #[prop(::kOfxParamPropPluginMayWrite)]
             param_plugin_may_write: Bool,
         }
     }

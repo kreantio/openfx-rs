@@ -31,26 +31,26 @@ use crate::{
 ///     #[propset(write = host)]
 ///     struct ImageClipInstancePropertySet {
 ///         // …
-///         #[prop(@OfxImageEffectPropPreMultiplication)]
+///         #[prop(kOfxImageEffectPropPreMultiplication)]
 ///         image_effect_pre_multiplication: ty_enum!(ImageEffectPropPreMultiplication),
-///         #[prop(@OfxImageEffectPropSupportedComponents)]
+///         #[prop(kOfxImageEffectPropSupportedComponents)]
 ///         image_effect_supported_components: [ty_enum!(ImageEffectPropSupportedComponents)],
-///         #[prop(@OfxImageEffectPropSupportsTiles)]
+///         #[prop(kOfxImageEffectPropSupportsTiles)]
 ///         image_effect_supports_tiles: Bool,
 ///         // …
-///         #[prop(@OfxPropType)]
+///         #[prop(kOfxPropType)]
 ///         r#type: String,
 ///     }
 ///     #[propset(write = plugin)]
 ///     struct ImageEffectDescriptorPropertySet {
 ///         // …
-///         #[prop(@OfxImageEffectPluginPropOverlayInteractV1)]
+///         #[prop(kOfxImageEffectPluginPropOverlayInteractV1)]
 ///         image_effect_plugin_overlay_interact_v1: Pointer,
 ///         // …
-///         #[prop(write = host, @OfxPluginPropFilePath)]
+///         #[prop(write = host, kOfxPluginPropFilePath)]
 ///         plugin_file_path: String,
 ///         // …
-///         #[prop(@OfxPropType)]
+///         #[prop(kOfxPropType)]
 ///         r#type: String,
 ///         // …
 ///     }
@@ -71,10 +71,10 @@ use crate::{
 ///         #[propsetdef]
 ///         struct ParamsValue {
 ///             // …
-///             #[prop(@OfxParamPropDefault)]
+///             #[prop(kOfxParamPropDefault)]
 ///             param_default: [ty_one_of!(Int | Double | String | Pointer)],
 ///             // …
-///             #[prop(write = host, @OfxParamPropIsAnimating)]
+///             #[prop(write = host, kOfxParamPropIsAnimating)]
 ///             param_is_animating: Bool,
 ///             // …
 ///         }
@@ -200,7 +200,7 @@ impl InputPropertySet {
             specified_writes: &mut Vec<Vec<&'a InputWriteSide>>,
             seen: &mut HashMap<&'a syn::Ident, usize>,
         ) {
-            match seen.entry(&item.canonical_name) {
+            match seen.entry(&item.cname) {
                 std::collections::hash_map::Entry::Occupied(occupied) => {
                     if let Some(write) = &item.write {
                         specified_writes[*occupied.get()].push(write);
@@ -247,7 +247,7 @@ impl InputPropertySet {
                                 write.ident(),
                                 format!(
                                     "conflicting `write` specifications for property `{}`: `{}` and `{}`",
-                                    item.canonical_name,
+                                    item.cname,
                                     first.as_str(),
                                     write.as_str(),
                                 ),
@@ -374,7 +374,7 @@ impl syn::parse::Parse for InputPropsetdef {
 pub struct InputPropertyItem {
     pub simple_name: syn::Ident,
     pub ty: InputContainerType,
-    pub canonical_name: syn::Ident,
+    pub cname: syn::Ident,
     /// The property-level `write` side, if specified.
     pub write: Option<InputWriteSide>,
 }
@@ -388,17 +388,17 @@ impl syn::parse::Parse for InputPropertyItem {
         Ok(InputPropertyItem {
             simple_name,
             ty,
-            canonical_name: attr.canonical_name,
+            cname: attr.cname,
             write: attr.write,
         })
     }
 }
 
-/// The `#[prop([write = …,] @CanonicalName)]` attribute on an
+/// The `#[prop([write = …,] k…)]` attribute on an
 /// [`InputPropertyItem`].
 pub struct InputPropAttribute {
     pub write: Option<InputWriteSide>,
-    pub canonical_name: syn::Ident,
+    pub cname: syn::Ident,
 }
 
 impl syn::parse::Parse for InputPropAttribute {
@@ -416,7 +416,7 @@ impl syn::parse::Parse for InputPropAttribute {
             return Err(content.error("unexpected tokens in attribute"));
         }
 
-        let write = if inner.peek(syn::Token![@]) {
+        let write = if inner.peek(syn::Token![::]) {
             None
         } else {
             let key = inner.parse::<syn::Ident>()?;
@@ -429,16 +429,13 @@ impl syn::parse::Parse for InputPropAttribute {
             Some(write)
         };
 
-        inner.parse::<syn::Token![@]>()?;
-        let canonical_name = inner.parse::<syn::Ident>()?;
+        inner.parse::<syn::Token![::]>()?;
+        let cname = inner.parse::<syn::Ident>()?;
         if !inner.is_empty() {
             return Err(inner.error("unexpected tokens in `prop` attribute"));
         }
 
-        Ok(InputPropAttribute {
-            write,
-            canonical_name,
-        })
+        Ok(InputPropAttribute { write, cname })
     }
 }
 

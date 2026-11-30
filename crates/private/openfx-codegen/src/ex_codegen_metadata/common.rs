@@ -151,13 +151,13 @@ pub fn add_property_set_item<'a>(
         });
     }
 
-    let prop_canonical_name_ident = new_ident(prop_names.canonical_name()?);
+    let prop_cname_ident = new_ident(prop_names.cname());
     let prop_snake_name_ident = match prop_names.snake_name()?.as_str() {
         "type" => syn::Ident::new_raw("type", proc_macro2::Span::call_site()),
         prop_snake_name => new_ident(prop_snake_name),
     };
 
-    meta_items.push(quote! { @#prop_canonical_name_ident });
+    meta_items.push(quote! { ::#prop_cname_ident });
 
     let parenthesized_meta_items = if meta_items.is_empty() {
         quote! {}
@@ -200,6 +200,9 @@ impl<'a> PropertyNames<'a> {
         }
     }
 
+    pub fn cname(&self) -> &str {
+        self.cname
+    }
     pub fn canonical_name(&mut self) -> Result<&'a str, Box<dyn std::error::Error>> {
         if self.canonical_name.is_none() {
             let Some(canonical_name) = self.cname.strip_prefix("k") else {
