@@ -1,3 +1,27 @@
+//! ## Accessor variants
+//!
+//! ### `get` / `set`
+//!
+//! Get or set the first value of a property. These variants call their
+//! corresponding `get_at`/`set_at` variants internally.
+//!
+//! ###  `get_at` / `set_at`
+//!
+//! Get or set the value of a property at a given index. The signatures of these
+//! variants resemble those of the raw OpenFX functions without the `N` suffix.
+//!
+//! ### `get_array` / `set_array`
+//!
+//! Get or set the first `N` (const generic parameter) values of a property.
+//! These variants call the raw OpenFX functions with the `N` suffix.
+//!
+//! ### `get_n` / `set_n`
+//!
+//! Get or set the first `N` (the runtime length of the given slice) values of a
+//! property. The signatures of these variants are closer to those of the raw
+//! OpenFX functions with the `N` suffix than the `get_array`/`set_array`
+//! variants.
+
 #![allow(unused_parens, reason = "false positive")]
 
 use std::{
@@ -73,6 +97,15 @@ macro_rules! impl_accessor_methods {
  - The type of `property`'s value must match the type this function
    is specialized for."#
     };
+    (@doc_additional string_and_then) => {
+r#"
+
+The value passed to `f` is a value string managed by the host,
+therefore, host functions must not be called inside `f`.
+[According to the OpenFX reference](https://openfx.readthedocs.io/en/main/Reference/ofxCoreAPI.html):
+> The scope of the \[value\] string’s validity is until the next
+> OFX API function is called."#
+    };
     (@convert_fn @sys_get_to_low { sys_get_to_low = { $sys_get_to_low:expr }, low_to_sys_set = { $low_to_sys_set:expr }, }) => {
         $sys_get_to_low
     };
@@ -112,8 +145,8 @@ macro_rules! impl_accessor_methods {
     (
         type = { sys_get = $ty_get:ty, sys_set = $ty_set:ty, low = $ty_low:ty },
         names = {
-            get = $name_get:ident, get_at = $name_get_at:ident, get_array = $name_get_array:ident, get_all = $name_get_all:ident,
-            set = $name_set:ident, set_at = $name_set_at:ident, set_array = $name_set_array:ident, set_all = $name_set_all:ident,
+            get = $name_get:ident, get_at = $name_get_at:ident, get_array = $name_get_array:ident, get_n = $name_get_n:ident,
+            set = $name_set:ident, set_at = $name_set_at:ident, set_array = $name_set_array:ident, set_n = $name_set_n:ident,
         },
         sys_fn_names = {
             get = $get_sys_fn:literal, get_n = $get_n_sys_fn:literal,
@@ -125,7 +158,7 @@ macro_rules! impl_accessor_methods {
             @get
             type = { sys_get = $ty_get, low = $ty_low },
             names = {
-                get = $name_get, get_at = $name_get_at, get_array = $name_get_array, get_all = $name_get_all,
+                get = $name_get, get_at = $name_get_at, get_array = $name_get_array, get_n = $name_get_n,
             },
             sys_fn_names = {
                 get = $get_sys_fn, get_n = $get_n_sys_fn,
@@ -136,7 +169,7 @@ macro_rules! impl_accessor_methods {
             @set
             type = { sys_set = $ty_set, low = $ty_low },
             names = {
-                set = $name_set, set_at = $name_set_at, set_array = $name_set_array, set_all = $name_set_all,
+                set = $name_set, set_at = $name_set_at, set_array = $name_set_array, set_n = $name_set_n,
             },
             sys_fn_names = {
                 set = $set_sys_fn, set_n = $set_n_sys_fn,
@@ -148,7 +181,7 @@ macro_rules! impl_accessor_methods {
         @get
         type = { sys_get = $ty_get:ty, low = $ty_low:ty },
         names = {
-            get = $name_get:ident, get_at = $name_get_at:ident, get_array = $name_get_array:ident, get_all = $name_get_all:ident,
+            get = $name_get:ident, get_at = $name_get_at:ident, get_array = $name_get_array:ident, get_n = $name_get_n:ident,
         },
         sys_fn_names = {
             get = $get_sys_fn:literal, get_n = $get_n_sys_fn:literal,
@@ -212,7 +245,7 @@ macro_rules! impl_accessor_methods {
             }
 
             #[doc = impl_accessor_methods!(@doc)]
-            pub unsafe fn $name_get_all(
+            pub unsafe fn $name_get_n(
                 &self,
                 properties: OfxPropertySetHandle,
                 property: &CStr,
@@ -240,7 +273,7 @@ macro_rules! impl_accessor_methods {
         @set
         type = { sys_set = $ty_set:ty, low = $ty_low:ty },
         names = {
-            set = $name_set:ident, set_at = $name_set_at:ident, set_array = $name_set_array:ident, set_all = $name_set_all:ident,
+            set = $name_set:ident, set_at = $name_set_at:ident, set_array = $name_set_array:ident, set_n = $name_set_n:ident,
         },
         sys_fn_names = {
             set = $set_sys_fn:literal, set_n = $set_n_sys_fn:literal,
@@ -294,7 +327,7 @@ macro_rules! impl_accessor_methods {
             }
 
             #[doc = impl_accessor_methods!(@doc)]
-            pub unsafe fn $name_set_all(
+            pub unsafe fn $name_set_n(
                 &self,
                 properties: OfxPropertySetHandle,
                 property: &CStr,
@@ -320,8 +353,8 @@ macro_rules! impl_accessor_methods {
 impl_accessor_methods!(
     type = { sys_get = c_int, sys_set = c_int, low = c_int },
     names = {
-        get = prop_get_int, get_at = prop_get_int_at, get_array = prop_get_int_array, get_all = prop_get_int_n,
-        set = prop_set_int, set_at = prop_set_int_at, set_array = prop_set_int_array, set_all = prop_set_int_n,
+        get = prop_get_int, get_at = prop_get_int_at, get_array = prop_get_int_array, get_n = prop_get_int_n,
+        set = prop_set_int, set_at = prop_set_int_at, set_array = prop_set_int_array, set_n = prop_set_int_n,
     },
     sys_fn_names = {
         get = "propGetInt", get_n = "propGetIntN",
@@ -333,8 +366,8 @@ impl_accessor_methods!(
 impl_accessor_methods!(
     type = { sys_get = f64, sys_set = f64, low = f64 },
     names = {
-        get = prop_get_double, get_at = prop_get_double_at, get_array = prop_get_double_array, get_all = prop_get_double_n,
-        set = prop_set_double, set_at = prop_set_double_at, set_array = prop_set_double_array, set_all = prop_set_double_n,
+        get = prop_get_double, get_at = prop_get_double_at, get_array = prop_get_double_array, get_n = prop_get_double_n,
+        set = prop_set_double, set_at = prop_set_double_at, set_array = prop_set_double_array, set_n = prop_set_double_n,
     },
     sys_fn_names = {
         get = "propGetDouble", get_n = "propGetDoubleN",
@@ -347,7 +380,7 @@ impl_accessor_methods!(
     @get
     type = { sys_get = *mut c_char, low = Option<NonNull<c_char>> },
     names = {
-        get = prop_get_string_ptr, get_at = prop_get_string_ptr_at, get_array = prop_get_string_ptr_array, get_all = prop_get_string_ptr_n,
+        get = prop_get_string_ptr, get_at = prop_get_string_ptr_at, get_array = prop_get_string_ptr_array, get_n = prop_get_string_ptr_n,
     },
     sys_fn_names = {
         get = "propGetString", get_n = "propGetStringN",
@@ -362,7 +395,7 @@ impl_accessor_methods!(
     @get
     type = { sys_get = *mut c_char, low = Option<CString> },
     names = {
-        get = prop_get_string_owned, get_at = prop_get_string_owned_at, get_array = prop_get_string_owned_array, get_all = prop_get_string_owned_n,
+        get = prop_get_string_owned, get_at = prop_get_string_owned_at, get_array = prop_get_string_owned_array, get_n = prop_get_string_owned_n,
     },
     sys_fn_names = {
         get = "propGetString", get_n = "propGetStringN",
@@ -377,7 +410,7 @@ impl_accessor_methods!(
     @set
     type = { sys_set = *const c_char, low = Option<&CStr> },
     names = {
-        set = prop_set_string, set_at = prop_set_string_at, set_array = prop_set_string_array, set_all = prop_set_string_n,
+        set = prop_set_string, set_at = prop_set_string_at, set_array = prop_set_string_array, set_n = prop_set_string_n,
     },
     sys_fn_names = {
         set = "propSetString", set_n = "propSetStringN",
@@ -392,7 +425,7 @@ impl_accessor_methods!(
     @set
     type = { sys_set = *const c_char, low = Option<NonNull<c_char>> },
     names = {
-        set = prop_set_string_ptr, set_at = prop_set_string_ptr_at, set_array = prop_set_string_ptr_array, set_all = prop_set_string_ptr_n,
+        set = prop_set_string_ptr, set_at = prop_set_string_ptr_at, set_array = prop_set_string_ptr_array, set_n = prop_set_string_ptr_n,
     },
     sys_fn_names = {
         set = "propSetString", set_n = "propSetStringN",
@@ -406,8 +439,8 @@ impl_accessor_methods!(
 impl_accessor_methods!(
     type = { sys_get = *mut c_void, sys_set = *mut c_void, low = Option<std::ptr::NonNull<::std::ffi::c_void>> },
     names = {
-        get = prop_get_pointer, get_at = prop_get_pointer_at, get_array = prop_get_pointer_array, get_all = prop_get_pointer_n,
-        set = prop_set_pointer, set_at = prop_set_pointer_at, set_array = prop_set_pointer_array, set_all = prop_set_pointer_n,
+        get = prop_get_pointer, get_at = prop_get_pointer_at, get_array = prop_get_pointer_array, get_n = prop_get_pointer_n,
+        set = prop_set_pointer, set_at = prop_set_pointer_at, set_array = prop_set_pointer_array, set_n = prop_set_pointer_n,
     },
     sys_fn_names = {
         get = "propGetPointer", get_n = "propGetPointerN",
@@ -418,3 +451,81 @@ impl_accessor_methods!(
         low_to_sys_set = { (|x: Option<std::ptr::NonNull<::std::ffi::c_void>>| x.map_or(std::ptr::null_mut(), |s| s.as_ptr())) },
     },
 );
+
+#[openfx_internal_macros::low_impl_suite]
+impl PropertySuiteV1 {
+    #[doc = impl_accessor_methods!(@doc)]
+    #[doc = impl_accessor_methods!(@doc_additional string_and_then)]
+    #[no_sys_fn]
+    pub unsafe fn prop_get_string_ref_and_then<T>(
+        &self,
+        properties: OfxPropertySetHandle,
+        property: &CStr,
+        f: impl FnOnce(Option<&CStr>) -> T,
+    ) -> InboundResult<T> {
+        unsafe { self.prop_get_string_ref_at_and_then(properties, property, 0, f) }
+    }
+
+    #[doc = impl_accessor_methods!(@doc)]
+    #[doc = impl_accessor_methods!(@doc_additional string_and_then)]
+    pub unsafe fn prop_get_string_ref_at_and_then<T>(
+        &self,
+        properties: OfxPropertySetHandle,
+        property: &CStr,
+        index: c_int,
+        f: impl FnOnce(Option<&CStr>) -> T,
+    ) -> InboundResult<T> {
+        let sys_fn = unsafe { sys_fn!("propGetString") };
+
+        let mut value = std::mem::MaybeUninit::<*mut c_char>::uninit();
+
+        InboundResult::from_sys(unsafe {
+            sys_fn(properties, property.as_ptr(), index, value.as_mut_ptr())
+        })
+        .map_ok(|()| {
+            let value = unsafe { value.assume_init() };
+            let value = if value.is_null() {
+                None
+            } else {
+                Some(unsafe { CStr::from_ptr(value) })
+            };
+            f(value)
+        })
+    }
+
+    #[doc = impl_accessor_methods!(@doc)]
+    #[doc = impl_accessor_methods!(@doc_additional string_and_then)]
+    pub unsafe fn prop_get_string_ref_array_and_then<T, const N: usize>(
+        &self,
+        properties: OfxPropertySetHandle,
+        property: &CStr,
+        f: impl FnOnce([Option<&CStr>; N]) -> T,
+    ) -> InboundResult<T> {
+        let sys_fn = unsafe { sys_fn!("propGetStringN") };
+
+        let mut values = std::mem::MaybeUninit::<[*mut c_char; N]>::uninit();
+
+        InboundResult::from_sys(unsafe {
+            sys_fn(
+                properties,
+                property.as_ptr(),
+                N as c_int,
+                values.as_mut_ptr() as *mut _,
+            )
+        })
+        .map_ok(|()| {
+            let values = unsafe { values.assume_init() };
+            let values = values.map(|v| {
+                if v.is_null() {
+                    None
+                } else {
+                    Some(unsafe { CStr::from_ptr(v) })
+                }
+            });
+            f(values)
+        })
+    }
+
+    // The `get_n` variant retrieves values in place, which does not make sense
+    // for `*_and_then`.
+}

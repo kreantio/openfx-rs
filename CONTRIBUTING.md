@@ -61,18 +61,13 @@ This project refers to properties in three ways:
   - This is not an official term.
 - **Stringname** are the values of key-value macros, such as
   `OfxPropAPIVersion`.
-  - Most match their canonical names, but some are irregular. For example, the
-    property with canonical name `OfxPropKeyString` has the key constant
-    `kOfxPropKeyString` rather than `OfxPropKeyString`: the `k` was included in
-    the key constant.
+  - Most of them match their canonical names, but some are irregular. For
+    example, the property, whose canonical name is `OfxPropKeyString`, uses
+    `kOfxPropKeyString` as its stringname, rather than `OfxPropKeyString`: the
+    prefix `k` was included in the stringname but not in the canonical name.
   - This is a term that appears in the official repository[^3].
 - **Simple names** are cnames with the leading `kOfx` removed.
   - This is not an official term.
-
-In this project, the `sys` layer exposes properties by their cnames, while other
-layers, such as the `low` layer, use their canonical names (or simplified forms
-derived from those names). Because the official C++ headers use key constants,
-processing must map those values back to canonical names.
 
 #### Examples
 
