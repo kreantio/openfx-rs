@@ -379,7 +379,7 @@ fn process_action_enum_item(
 
     if let Some(handle_name) = handle_name {
         let handle_name_ident = new_ident(format!("{handle_prefix}{handle_name}"));
-        meta_args.push(quote! { handle = #handle_name_ident });
+        meta_args.push(quote! { handle(#handle_name_ident) });
     }
     if has_in_args {
         meta_args.push(quote! { in_args });
