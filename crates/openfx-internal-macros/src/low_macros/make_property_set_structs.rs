@@ -368,7 +368,7 @@ fn make_property_getter_for_and_then(
         };
 
         let mut doc = doc.clone();
-        if let Some(additional_safety_doc) = preset.additional_safety_doc() {
+        if let Some(additional_safety_doc) = preset.additional_safety_doc(&ty) {
             doc.extend(quote! {
                 ///
             });
@@ -622,7 +622,10 @@ trait ImplGetterAndThenPreset {
     fn simple_type_suffix(&self) -> Option<&'static str> {
         None
     }
-    fn additional_safety_doc(&self) -> Option<proc_macro2::TokenStream> {
+    fn additional_safety_doc(
+        &self,
+        _container_type: &MonomorphizedContainerType,
+    ) -> Option<proc_macro2::TokenStream> {
         None
     }
     fn simple_type(&self) -> SimpleType;
@@ -815,18 +818,42 @@ impl ImplGetterPreset for ImplGetterPresetStringOwned {
 }
 
 struct ImplGetterAndThenPresetString;
+impl ImplGetterAndThenPresetString {
+    fn additional_safety_doc_according_to_the_openfx_reference() -> proc_macro2::TokenStream {
+        quote! {
+            /// [According to the OpenFX reference](https://openfx.readthedocs.io/en/main/Reference/ofxCoreAPI.html):
+            /// > The scope of the \[value\] string’s validity is until the next
+            /// > OFX API function is called.
+        }
+    }
+}
 impl ImplGetterAndThenPreset for ImplGetterAndThenPresetString {
     fn simple_type_suffix(&self) -> Option<&'static str> {
         ImplAccessorsPresetString::SIMPLE_TYPE_SUFFIX
     }
-    fn additional_safety_doc(&self) -> Option<proc_macro2::TokenStream> {
-        Some(quote! {
-            /// The value passed to `f` is a value string managed by the host,
-            /// therefore, host functions must not be called inside `f`.
-            /// [According to the OpenFX reference](https://openfx.readthedocs.io/en/main/Reference/ofxCoreAPI.html):
-            /// > The scope of the \[value\] string’s validity is until the next
-            /// > OFX API function is called.
-        })
+    fn additional_safety_doc(
+        &self,
+        container_type: &MonomorphizedContainerType,
+    ) -> Option<proc_macro2::TokenStream> {
+        let additional_safety_doc_according_to_the_openfx_reference =
+            Self::additional_safety_doc_according_to_the_openfx_reference();
+        match container_type {
+            MonomorphizedContainerType::Scalar(_) => Some(quote! {
+                /// The value passed to `f` is a value string managed by the
+                /// host, therefore, host functions must not be called
+                /// inside `f`.
+                #additional_safety_doc_according_to_the_openfx_reference
+            }),
+
+            MonomorphizedContainerType::Array(_, _) | MonomorphizedContainerType::Slice(_) => {
+                Some(quote! {
+                    /// The values passed to `f` are value strings managed by
+                    /// the host, therefore, host functions must not be called
+                    /// inside `f`.
+                    #additional_safety_doc_according_to_the_openfx_reference
+                })
+            }
+        }
     }
     fn simple_type(&self) -> SimpleType {
         SimpleType::new_string()
@@ -901,15 +928,35 @@ impl ImplGetterAndThenPreset for ImplGetterAndThenPresetEnum {
     fn simple_type_suffix(&self) -> Option<&'static str> {
         ImplAccessorsPresetString::SIMPLE_TYPE_SUFFIX
     }
-    fn additional_safety_doc(&self) -> Option<proc_macro2::TokenStream> {
-        Some(quote! {
-            /// If the unknown variant, which internally holds a value string
-            /// managed by the host, is involved, host functions must not be
-            /// called inside `f`.
-            /// [According to the OpenFX reference](https://openfx.readthedocs.io/en/main/Reference/ofxCoreAPI.html):
-            /// > The scope of the \[value\] string’s validity is until the next
-            /// > OFX API function is called.
-        })
+    fn additional_safety_doc(
+        &self,
+        container_type: &MonomorphizedContainerType,
+    ) -> Option<proc_macro2::TokenStream> {
+        let additional_safety_doc_according_to_the_openfx_reference =
+            ImplGetterAndThenPresetString::additional_safety_doc_according_to_the_openfx_reference(
+            );
+        match container_type {
+            MonomorphizedContainerType::Scalar(_) => Some(quote! {
+                /// If the unknown variant, which internally holds a value
+                /// string managed by the host, is involved, host functions must
+                /// not be called inside `f`.
+                #additional_safety_doc_according_to_the_openfx_reference
+            }),
+            MonomorphizedContainerType::Array(_, _) => Some(quote! {
+                /// If the unknown variants, which internally hold value strings
+                /// managed by the host, are involved, host functions must not
+                /// be called inside `f`.
+                #additional_safety_doc_according_to_the_openfx_reference
+            }),
+            MonomorphizedContainerType::Slice(_) => Some(quote! {
+                /// Host functions must not be called inside `f` if either:
+                /// - The unknown variants, which internally hold value strings
+                ///   managed by the host, are involved;
+                /// - The provided iterator argument has not been consumed
+                ///   beforehand.
+                #additional_safety_doc_according_to_the_openfx_reference
+            }),
+        }
     }
     fn simple_type(&self) -> SimpleType {
         SimpleType::new_string()
