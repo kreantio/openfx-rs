@@ -76,10 +76,7 @@ fn make_property_accessors(
     prop: &InputPropertyItem,
     write: &InputWriteSide,
 ) -> syn::Result<()> {
-    let cname = syn::Ident::new(
-        &format!("k{}", prop.canonical_name),
-        prop.canonical_name.span(),
-    );
+    let cname = &prop.cname;
 
     let ty = if let Some(ref m) = set.monomorphization
         && m.allow_list.contains_key(&prop.simple_name.to_string())
@@ -101,13 +98,13 @@ fn make_property_accessors(
         .to_owned();
 
     if write.is_plugin() {
-        make_property_setter(output, &prop.simple_name, &cname, &ty, &fn_name_suffix);
-        make_property_resetter(output, prop, &cname);
+        make_property_setter(output, &prop.simple_name, cname, &ty, &fn_name_suffix);
+        make_property_resetter(output, prop, cname);
     }
     if write.is_host() {
-        make_property_getter_for_regular(output, &prop.simple_name, &cname, &ty, &fn_name_suffix);
-        make_property_getter_for_and_then(output, &prop.simple_name, &cname, &ty, &fn_name_suffix);
-        make_property_dimensions_getter(output, prop, &cname);
+        make_property_getter_for_regular(output, &prop.simple_name, cname, &ty, &fn_name_suffix);
+        make_property_getter_for_and_then(output, &prop.simple_name, cname, &ty, &fn_name_suffix);
+        make_property_dimensions_getter(output, prop, cname);
     }
 
     Ok(())

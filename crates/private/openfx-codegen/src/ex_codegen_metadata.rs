@@ -332,14 +332,14 @@ fn process_action_property_sets(
         if !in_arg_items.is_empty() {
             let items: Vec<_> = in_arg_items.values().cloned().collect();
             output_inner_inner.extend(quote! {
-                #[propset(write = host)]
+                #[propset(write = "host")]
                 struct #in_arg_set_ident { #(#items)* }
             });
         }
         if !out_arg_items.is_empty() {
             let items: Vec<_> = out_arg_items.values().cloned().collect();
             output_inner_inner.extend(quote! {
-                #[propset(write = plugin)]
+                #[propset(write = "plugin")]
                 struct #out_arg_set_ident { #(#items)* }
             });
         }
@@ -379,7 +379,7 @@ fn process_action_enum_item(
 
     if let Some(handle_name) = handle_name {
         let handle_name_ident = new_ident(format!("{handle_prefix}{handle_name}"));
-        meta_args.push(quote! { handle = #handle_name_ident });
+        meta_args.push(quote! { handle(#handle_name_ident) });
     }
     if has_in_args {
         meta_args.push(quote! { in_args });
