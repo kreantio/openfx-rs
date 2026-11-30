@@ -368,7 +368,7 @@ fn make_property_getter_for_and_then(
         };
 
         let mut doc = doc.clone();
-        if let Some(additional_safety_doc) = preset.additional_safety_doc(&ty) {
+        if let Some(additional_safety_doc) = preset.additional_safety_doc(ty) {
             doc.extend(quote! {
                 ///
             });
