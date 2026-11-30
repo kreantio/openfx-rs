@@ -55,15 +55,15 @@ use std::ffi::{CStr, c_uint};
 use openfx::{
     export_plugins,
     low::{Status, StatusError},
-    low_plugin::{Host, Plugin, actions::image_effect::ImageEffectAction},
-    plugin_struct, sys, sys_plugin_helpers,
+    low_plugin::{Host, Plugin, Plugins, actions::image_effect::ImageEffectAction},
+    plugin_struct, sys,
 };
 
 struct MyPlugins;
 export_plugins!(MyPlugins);
 
-impl sys_plugin_helpers::Plugins for MyPlugins {
-    fn plugins(_host: Option<*const sys::core::OfxHost>) -> Vec<sys::core::OfxPlugin> {
+impl Plugins for MyPlugins {
+    fn plugins(_host: Option<Host>) -> Vec<sys::core::OfxPlugin> {
         vec![plugin_struct!(BasicExamplePlugin)]
     }
 }
