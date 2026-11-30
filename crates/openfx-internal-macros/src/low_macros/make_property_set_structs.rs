@@ -344,10 +344,12 @@ fn make_property_getter_for_and_then(
             proc_macro2::Span::call_site(),
         );
 
-        let expressive_ty = preset.expressive_type(el_type.ident());
+        let expressive_ty = preset.expressive_ref_type(el_type.ident(), None);
+        let callback_lifetime = syn::Lifetime::new("'a", proc_macro2::Span::call_site());
+        let simple_ty = preset.simple_type().quote_rust_type();
 
         let simple_to_expressive_ref_quote =
-            preset.simple_type_to_expressive_type(quote! { value_simple });
+            preset.simple_type_to_expressive_ref_type(quote! { value_simple });
         let simple_value_to_expressive_ref_quote = match simple_to_expressive_ref_quote {
             Some(simple_to_expressive_quote) => match &ty {
                 MonomorphizedContainerType::Scalar(_) => quote! { #simple_to_expressive_quote },
@@ -355,7 +357,11 @@ fn make_property_getter_for_and_then(
                     quote! { value_simple.map(|value_simple| #simple_to_expressive_quote) }
                 }
                 MonomorphizedContainerType::Slice(_) => {
-                    quote! { value_simple.into_iter().map(|value_simple| #simple_to_expressive_quote) }
+                    quote! {
+                        value_simple.into_iter().map(
+                            (|value_simple: #simple_ty| #simple_to_expressive_quote) as fn(_) -> _,
+                        )
+                    }
                 }
             },
             _ => quote! { value_simple },
@@ -389,32 +395,44 @@ fn make_property_getter_for_and_then(
                 pub unsafe fn #fn_name<T>(
                     &self,
                     suite: &crate::low_plugin::suites::PropertySuiteV1,
-                    f: impl FnMut(#expressive_ty) -> T,
-                ) -> crate::low::InboundResult<[T; #size]> {
+                    f: impl FnOnce([#expressive_ty; #size]) -> T,
+                ) -> crate::low::InboundResult<T> {
                     suite.#fn_name_on_suite::<#size>(self.sys_handle(), crate::sys_umbrella::#cname)
                         .map_ok(|value_simple| {
                             let value_ref = #simple_value_to_expressive_ref_quote;
-                            value_ref.map(f)
+                            f(value_ref)
                         })
                 }
             }),
-            MonomorphizedContainerType::Slice(_) => output.extend(
+            MonomorphizedContainerType::Slice(_) => {
+                let expressive_ty_with_lifetime =
+                    preset.expressive_ref_type(el_type.ident(), Some(&callback_lifetime));
+                let value_ref_iter_ty = quote! {
+                    ::std::iter::Map<
+                        ::std::vec::IntoIter<#simple_ty>,
+                        fn(#simple_ty) -> #expressive_ty_with_lifetime,
+                    >
+                };
+                output.extend(
                 quote! {
                     #doc
                     pub unsafe fn #fn_name<T>(
                         &self,
                         suite: &crate::low_plugin::suites::PropertySuiteV1,
-                        f: impl FnMut(#expressive_ty) -> T,
-                    ) -> crate::low::InboundResult<::std::vec::Vec<T>> {
+                        f: impl for<#callback_lifetime> FnOnce(#value_ref_iter_ty) -> T,
+                    ) -> crate::low::InboundResult<T> {
                         suite.prop_get_dimension(self.sys_handle(), crate::sys_umbrella::#cname)
                             .ok_and_then(|dimensions| {
                                 let mut value_simple = vec![Default::default(); dimensions as usize];
                                 suite.#fn_name_on_suite(self.sys_handle(), crate::sys_umbrella::#cname, &mut value_simple)
-                                    .map_ok(|()| #simple_value_to_expressive_ref_quote.map(f).collect())
+                                    .map_ok(|()| {
+                                        let value_ref_iter = #simple_value_to_expressive_ref_quote;
+                                        f(value_ref_iter)
+                                    })
                             })
                     }
-                },
-            ),
+                })
+            }
         }
     }
 }
@@ -607,17 +625,21 @@ trait ImplGetterAndThenPreset {
     fn additional_safety_doc(&self) -> Option<proc_macro2::TokenStream> {
         None
     }
-    #[expect(unused)]
     fn simple_type(&self) -> SimpleType;
-    /// The expressive type used in the `low` layer, i.e., the type of the value
-    /// retrieved from the getter function that this preset adds.
-    fn expressive_type(&self, ident: &syn::Ident) -> proc_macro2::TokenStream;
+    /// A type holding a reference to the expressive type used in the `low`
+    /// layer, i.e., the type of the value retrieved from the getter function
+    /// that this preset adds.
+    fn expressive_ref_type(
+        &self,
+        ident: &syn::Ident,
+        lifetime: Option<&syn::Lifetime>,
+    ) -> proc_macro2::TokenStream;
     /// A quote of the expression that converts the simple type into the
     /// reference of the expressive type.
     ///
     /// Returning `None` means that the two types are identical, therefore no
     /// conversion is needed.
-    fn simple_type_to_expressive_type(
+    fn simple_type_to_expressive_ref_type(
         &self,
         _simple_val: proc_macro2::TokenStream,
     ) -> Option<proc_macro2::TokenStream> {
@@ -809,11 +831,16 @@ impl ImplGetterAndThenPreset for ImplGetterAndThenPresetString {
     fn simple_type(&self) -> SimpleType {
         SimpleType::new_string()
     }
-    fn expressive_type(&self, ident: &syn::Ident) -> proc_macro2::TokenStream {
+    fn expressive_ref_type(
+        &self,
+        ident: &syn::Ident,
+        lifetime: Option<&syn::Lifetime>,
+    ) -> proc_macro2::TokenStream {
         let cstr = quote_spanned! { ident.span() => CStr };
-        quote! { ::std::option::Option<&::std::ffi::#cstr> }
+        let lifetime = lifetime.map_or_else(|| quote! {}, |lifetime| quote! { #lifetime });
+        quote! { ::std::option::Option<&#lifetime ::std::ffi::#cstr> }
     }
-    fn simple_type_to_expressive_type(
+    fn simple_type_to_expressive_ref_type(
         &self,
         simple_val: proc_macro2::TokenStream,
     ) -> Option<proc_macro2::TokenStream> {
@@ -887,12 +914,17 @@ impl ImplGetterAndThenPreset for ImplGetterAndThenPresetEnum {
     fn simple_type(&self) -> SimpleType {
         SimpleType::new_string()
     }
-    fn expressive_type(&self, ident: &syn::Ident) -> proc_macro2::TokenStream {
+    fn expressive_ref_type(
+        &self,
+        ident: &syn::Ident,
+        lifetime: Option<&syn::Lifetime>,
+    ) -> proc_macro2::TokenStream {
         let name = &self.name;
         let known = quote_spanned! { ident.span() => crate::low::enums::#name };
-        quote! { crate::low_plugin::property_sets::LosslessEnumPropertyRef<'_, #known> }
+        let lifetime = lifetime.map_or_else(|| quote! { '_ }, |lifetime| quote! { #lifetime });
+        quote! { crate::low_plugin::property_sets::LosslessEnumPropertyRef<#lifetime, #known> }
     }
-    fn simple_type_to_expressive_type(
+    fn simple_type_to_expressive_ref_type(
         &self,
         simple_val: proc_macro2::TokenStream,
     ) -> Option<proc_macro2::TokenStream> {
