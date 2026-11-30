@@ -816,29 +816,31 @@ fn action_instance_changed(
         Parameter,
         Clip,
     }
-    let changed_type = match unsafe { in_args.get_type(s_prop) }.ok_or(StatusError::Failed)? {
-        Some(ty) => {
-            let ty = unsafe { CStr::from_ptr(ty.as_ptr()) };
-            if ty == kOfxTypeParameter {
-                ChangedType::Parameter
-            } else if ty == kOfxTypeClip {
-                ChangedType::Clip
-            } else {
-                let ty = ty.to_owned();
-                let name = unsafe {
-                    in_args
-                        .get_name(s_prop)
-                        .ok_or(StatusError::Failed)?
-                        .map(|name| CStr::from_ptr(name.as_ptr()))
-                };
-                tracing::warn!(
-                    "Instance Changed called with unknown type `{ty:?}` of object `{name:?}`"
-                );
-                return Ok(StatusReply::ReplyDefault.into());
-            }
+    let changed_type = match unsafe {
+        in_args.get_type_ref_and_then(s_prop, |ty| match ty {
+            Some(ty) if ty == kOfxTypeParameter => Ok(Some(ChangedType::Parameter)),
+            Some(ty) if ty == kOfxTypeClip => Ok(Some(ChangedType::Clip)),
+            Some(unknown_ty) => Err(unknown_ty.to_owned()),
+            None => Ok(None),
+        })
+    }
+    .ok_or(StatusError::Failed)?
+    {
+        Ok(Some(ty)) => ty,
+        Ok(None) => {
+            return Ok(StatusReply::ReplyDefault.into());
         }
-        None => return Ok(StatusReply::ReplyDefault.into()),
+        Err(unknown_ty) => {
+            let name = unsafe { in_args.get_name(s_prop) }
+                .ok_or(StatusError::Failed)?
+                .map(|name| unsafe { CStr::from_ptr(name.as_ptr()) });
+            tracing::warn!(
+                "Instance Changed called with unknown type `{unknown_ty:?}` of object `{name:?}`"
+            );
+            return Ok(StatusReply::ReplyDefault.into());
+        }
     };
+
     let Some(changed_name) = unsafe { in_args.get_name(s_prop) }
         .ok_or(StatusError::Failed)?
         .map(|name| unsafe { CStr::from_ptr(name.as_ptr()) })
