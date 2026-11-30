@@ -332,14 +332,14 @@ fn process_action_property_sets(
         if !in_arg_items.is_empty() {
             let items: Vec<_> = in_arg_items.values().cloned().collect();
             output_inner_inner.extend(quote! {
-                #[propset(write = host)]
+                #[propset(write = "host")]
                 struct #in_arg_set_ident { #(#items)* }
             });
         }
         if !out_arg_items.is_empty() {
             let items: Vec<_> = out_arg_items.values().cloned().collect();
             output_inner_inner.extend(quote! {
-                #[propset(write = plugin)]
+                #[propset(write = "plugin")]
                 struct #out_arg_set_ident { #(#items)* }
             });
         }

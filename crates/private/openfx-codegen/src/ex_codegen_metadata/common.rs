@@ -27,11 +27,7 @@ pub fn process_property_set(
 
     let mut meta_items: Vec<proc_macro2::TokenStream> = extra_meta_args.to_vec();
 
-    meta_items.push(match set.write {
-        WriteSide::All => quote! { write = all },
-        WriteSide::Host => quote! { write = host },
-        WriteSide::Plugin => quote! { write = plugin },
-    });
+    meta_items.push(write_side_as_attribute_argument(&set.write));
 
     if !set.props_refs.is_empty() {
         meta_items.push(quote! { refs = #(#refs)+* });
@@ -144,11 +140,7 @@ pub fn add_property_set_item<'a>(
     let mut meta_items: Vec<proc_macro2::TokenStream> = vec![];
 
     if let Some(write) = write {
-        meta_items.push(match write {
-            WriteSide::All => quote! { write = all },
-            WriteSide::Host => quote! { write = host },
-            WriteSide::Plugin => quote! { write = plugin },
-        });
+        meta_items.push(write_side_as_attribute_argument(write));
     }
 
     let prop_cname_ident = new_ident(prop_names.cname());
@@ -252,5 +244,13 @@ impl<'a> PropertyNames<'a> {
         }
 
         RE.replace(simple_name, "$1").to_string()
+    }
+}
+
+fn write_side_as_attribute_argument(write: &WriteSide) -> proc_macro2::TokenStream {
+    match write {
+        WriteSide::All => quote! { write = "all" },
+        WriteSide::Host => quote! { write = "host" },
+        WriteSide::Plugin => quote! { write = "plugin" },
     }
 }

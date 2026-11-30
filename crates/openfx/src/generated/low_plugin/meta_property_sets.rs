@@ -1,6 +1,6 @@
 #[openfx_internal_macros::low_make_property_set_structs]
 mod __ {
-    # [propset (write = plugin)]
+    #[propset(write = "plugin")]
     struct ImageClipDescriptorPropertySet {
         #[prop(::kOfxImageClipPropFieldExtraction)]
         image_clip_field_extraction: ty_enum!(ImageClipPropFieldExtraction),
@@ -25,7 +25,7 @@ mod __ {
         #[prop(::kOfxPropType)]
         r#type: String,
     }
-    # [propset (write = host)]
+    #[propset(write = "host")]
     struct ImageClipInstancePropertySet {
         #[prop(::kOfxImageClipPropColourspace)]
         image_clip_colourspace: String,
@@ -80,7 +80,7 @@ mod __ {
         #[prop(::kOfxPropType)]
         r#type: String,
     }
-    # [propset (write = plugin)]
+    #[propset(write = "plugin")]
     struct ImageEffectDescriptorPropertySet {
         #[prop(::kOfxImageEffectInstancePropSequentialRender)]
         image_effect_instance_sequential_render: Int,
@@ -130,7 +130,7 @@ mod __ {
         image_effect_temporal_clip_access: Bool,
         #[prop(::kOfxOpenGLPropPixelDepth)]
         open_gl_pixel_depth: [ty_enum!(OpenGLPropPixelDepth)],
-        # [prop (write = host , :: kOfxPluginPropFilePath)]
+        #[prop(write = "host", ::kOfxPluginPropFilePath)]
         plugin_file_path: String,
         #[prop(::kOfxPropLabel)]
         label: String,
@@ -147,7 +147,7 @@ mod __ {
         #[prop(::kOfxPropVersionLabel)]
         version_label: String,
     }
-    # [propset (write = host)]
+    #[propset(write = "host")]
     struct ImageEffectInstancePropertySet {
         #[prop(::kOfxImageEffectInstancePropEffectDuration)]
         image_effect_instance_effect_duration: Double,
@@ -185,14 +185,14 @@ mod __ {
         image_effect_project_size: [Double; 2],
         #[prop(::kOfxImageEffectPropSupportsTiles)]
         image_effect_supports_tiles: Bool,
-        # [prop (write = all , :: kOfxPropInstanceData)]
+        #[prop(write = "all", ::kOfxPropInstanceData)]
         instance_data: Pointer,
         #[prop(::kOfxPropIsInteractive)]
         is_interactive: Bool,
         #[prop(::kOfxPropType)]
         r#type: String,
     }
-    # [propset (write = host)]
+    #[propset(write = "host")]
     struct ImageInstancePropertySet {
         #[prop(::kOfxImageEffectPropComponents)]
         image_effect_components: ty_enum!(ImageEffectPropComponents),
@@ -219,7 +219,7 @@ mod __ {
         #[prop(::kOfxPropType)]
         r#type: String,
     }
-    # [propset (write = host)]
+    #[propset(write = "host")]
     struct ImageEffectHostDescriptorPropertySet {
         #[prop(::kOfxImageEffectHostPropIsBackground)]
         image_effect_host_is_background: Bool,
@@ -296,14 +296,14 @@ mod __ {
         #[prop(::kOfxPropVersionLabel)]
         version_label: String,
     }
-    # [propset (write = host)]
+    #[propset(write = "host")]
     struct InteractDescriptorPropertySet {
         #[prop(::kOfxInteractPropBitDepth)]
         interact_bit_depth: Int,
         #[prop(::kOfxInteractPropHasAlpha)]
         interact_has_alpha: Bool,
     }
-    # [propset (write = host)]
+    #[propset(write = "host")]
     struct InteractInstancePropertySet {
         #[prop(::kOfxInteractPropBackgroundColour)]
         interact_background_colour: [Double; 3],
@@ -313,16 +313,16 @@ mod __ {
         interact_has_alpha: Bool,
         #[prop(::kOfxInteractPropPixelScale)]
         interact_pixel_scale: [Double; 2],
-        # [prop (write = plugin , :: kOfxInteractPropSlaveToParam)]
+        #[prop(write = "plugin", ::kOfxInteractPropSlaveToParam)]
         interact_slave_to_param: [String],
         #[prop(::kOfxInteractPropSuggestedColour)]
         interact_suggested_colour: [Double; 3],
         #[prop(::kOfxPropEffectInstance)]
         effect_instance: Pointer,
-        # [prop (write = all , :: kOfxPropInstanceData)]
+        #[prop(write = "all", ::kOfxPropInstanceData)]
         instance_data: Pointer,
     }
-    # [propset (write = host)]
+    #[propset(write = "host")]
     struct OpenGLTexturePropertySet {
         #[prop(::kOfxImageEffectPropComponents)]
         image_effect_components: ty_enum!(ImageEffectPropComponents),
@@ -351,7 +351,7 @@ mod __ {
         #[prop(::kOfxPropType)]
         r#type: String,
     }
-    # [propset (write = plugin)]
+    #[propset(write = "plugin")]
     struct ParamSetPropertySet {
         #[prop(::kOfxPluginPropParamPageOrder)]
         plugin_param_page_order: [String],

@@ -6,7 +6,7 @@ pub mod pseudo {
     ) -> crate::low::OutboundResult;
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct CustomParamInterpFuncIn {
             #[prop(::kOfxParamPropCustomValue)]
             param_custom_value: [String; 2],
@@ -19,7 +19,7 @@ pub mod pseudo {
             #[prop(::kOfxPropTime)]
             time: Double,
         }
-        # [propset (write = plugin)]
+        #[propset(write = "plugin")]
         struct CustomParamInterpFuncOut {
             #[prop(::kOfxParamPropCustomValue)]
             param_custom_value: [String; 2],
@@ -29,7 +29,7 @@ pub mod pseudo {
 pub mod core {
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionBeginInstanceChangedIn {
             #[prop(::kOfxImageEffectPropThumbnailRender)]
             image_effect_thumbnail_render: ty_enum!(ImageEffectPropThumbnailRender),
@@ -39,7 +39,7 @@ pub mod core {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionEndInstanceChangedIn {
             #[prop(::kOfxPropChangeReason)]
             change_reason: ty_enum!(PropChangeReason),
@@ -47,7 +47,7 @@ pub mod core {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionInstanceChangedIn {
             #[prop(::kOfxImageEffectPropRenderScale)]
             image_effect_render_scale: [Double; 2],
@@ -122,7 +122,7 @@ pub mod image_effect {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionBeginSequenceRenderIn {
             #[prop(::kOfxImageEffectPropBehaviourWhenUnlicensed)]
             image_effect_behaviour_when_unlicensed:
@@ -177,7 +177,7 @@ pub mod image_effect {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionDescribeInContextIn {
             #[prop(::kOfxImageEffectPropContext)]
             image_effect_context: ty_enum!(ImageEffectPropContext),
@@ -185,7 +185,7 @@ pub mod image_effect {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionEndSequenceRenderIn {
             #[prop(::kOfxImageEffectPropCudaEnabled)]
             image_effect_cuda_enabled: Bool,
@@ -233,7 +233,7 @@ pub mod image_effect {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = plugin)]
+        #[propset(write = "plugin")]
         struct ActionGetClipPreferencesOut {
             #[prop(::kOfxImageClipPropContinuousSamples)]
             image_clip_continuous_samples: Bool,
@@ -249,7 +249,7 @@ pub mod image_effect {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionGetFramesNeededIn {
             #[prop(::kOfxImageEffectPropThumbnailRender)]
             image_effect_thumbnail_render: ty_enum!(ImageEffectPropThumbnailRender),
@@ -259,12 +259,12 @@ pub mod image_effect {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionGetOutputColourspaceIn {
             #[prop(::kOfxImageClipPropPreferredColourspaces)]
             image_clip_preferred_colourspaces: [String],
         }
-        # [propset (write = plugin)]
+        #[propset(write = "plugin")]
         struct ActionGetOutputColourspaceOut {
             #[prop(::kOfxImageClipPropColourspace)]
             image_clip_colourspace: String,
@@ -272,7 +272,7 @@ pub mod image_effect {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionGetRegionOfDefinitionIn {
             #[prop(::kOfxImageEffectPropRenderScale)]
             image_effect_render_scale: [Double; 2],
@@ -281,7 +281,7 @@ pub mod image_effect {
             #[prop(::kOfxPropTime)]
             time: Double,
         }
-        # [propset (write = plugin)]
+        #[propset(write = "plugin")]
         struct ActionGetRegionOfDefinitionOut {
             #[prop(::kOfxImageEffectPropRegionOfDefinition)]
             image_effect_region_of_definition: [Double; 4],
@@ -289,7 +289,7 @@ pub mod image_effect {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionGetRegionsOfInterestIn {
             #[prop(::kOfxImageEffectPropRegionOfInterest)]
             image_effect_region_of_interest: [Double; 4],
@@ -303,7 +303,7 @@ pub mod image_effect {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = plugin)]
+        #[propset(write = "plugin")]
         struct ActionGetTimeDomainOut {
             #[prop(::kOfxImageEffectPropFrameRange)]
             image_effect_frame_range: [Double; 2],
@@ -311,7 +311,7 @@ pub mod image_effect {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionIsIdentityIn {
             #[prop(::kOfxImageEffectPropFieldToRender)]
             image_effect_field_to_render: ty_enum!(ImageEffectPropFieldToRender),
@@ -324,7 +324,7 @@ pub mod image_effect {
             #[prop(::kOfxPropTime)]
             time: Double,
         }
-        # [propset (write = plugin)]
+        #[propset(write = "plugin")]
         struct ActionIsIdentityOut {
             #[prop(::kOfxPropName)]
             name: String,
@@ -334,7 +334,7 @@ pub mod image_effect {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionRenderIn {
             #[prop(::kOfxImageEffectPropBehaviourWhenUnlicensed)]
             image_effect_behaviour_when_unlicensed:
@@ -420,7 +420,7 @@ pub mod interact {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionDrawIn {
             #[prop(::kOfxImageEffectPropRenderScale)]
             image_effect_render_scale: [Double; 2],
@@ -438,7 +438,7 @@ pub mod interact {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionGainFocusIn {
             #[prop(::kOfxImageEffectPropRenderScale)]
             image_effect_render_scale: [Double; 2],
@@ -454,7 +454,7 @@ pub mod interact {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionKeyDownIn {
             #[prop(::kOfxImageEffectPropRenderScale)]
             image_effect_render_scale: [Double; 2],
@@ -470,7 +470,7 @@ pub mod interact {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionKeyRepeatIn {
             #[prop(::kOfxImageEffectPropRenderScale)]
             image_effect_render_scale: [Double; 2],
@@ -486,7 +486,7 @@ pub mod interact {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionKeyUpIn {
             #[prop(::kOfxImageEffectPropRenderScale)]
             image_effect_render_scale: [Double; 2],
@@ -502,7 +502,7 @@ pub mod interact {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionLoseFocusIn {
             #[prop(::kOfxImageEffectPropRenderScale)]
             image_effect_render_scale: [Double; 2],
@@ -518,7 +518,7 @@ pub mod interact {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionPenDownIn {
             #[prop(::kOfxImageEffectPropRenderScale)]
             image_effect_render_scale: [Double; 2],
@@ -540,7 +540,7 @@ pub mod interact {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionPenMotionIn {
             #[prop(::kOfxImageEffectPropRenderScale)]
             image_effect_render_scale: [Double; 2],
@@ -562,7 +562,7 @@ pub mod interact {
     }
     #[openfx_internal_macros::low_make_property_set_structs]
     mod __ {
-        # [propset (write = host)]
+        #[propset(write = "host")]
         struct ActionPenUpIn {
             #[prop(::kOfxImageEffectPropRenderScale)]
             image_effect_render_scale: [Double; 2],

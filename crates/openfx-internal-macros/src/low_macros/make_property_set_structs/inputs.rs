@@ -28,7 +28,7 @@ use crate::{
 ///
 /// ```rust,ignore
 /// make_property_set_structs! {
-///     #[propset(write = host)]
+///     #[propset(write = "host")]
 ///     struct ImageClipInstancePropertySet {
 ///         // …
 ///         #[prop(kOfxImageEffectPropPreMultiplication)]
@@ -41,13 +41,13 @@ use crate::{
 ///         #[prop(kOfxPropType)]
 ///         r#type: String,
 ///     }
-///     #[propset(write = plugin)]
+///     #[propset(write = "plugin")]
 ///     struct ImageEffectDescriptorPropertySet {
 ///         // …
 ///         #[prop(kOfxImageEffectPluginPropOverlayInteractV1)]
 ///         image_effect_plugin_overlay_interact_v1: Pointer,
 ///         // …
-///         #[prop(write = host, kOfxPluginPropFilePath)]
+///         #[prop(write = "host", kOfxPluginPropFilePath)]
 ///         plugin_file_path: String,
 ///         // …
 ///         #[prop(kOfxPropType)]
@@ -59,7 +59,7 @@ use crate::{
 ///             type = (Double; 1),
 ///             allow_list = [param_default , param_display_max , param_display_min , param_max , param_min]
 ///         },
-///         write = plugin,
+///         write = "plugin",
 ///         refs = ParamsAllButGroupPage+ParamsCommon+ParamsDouble+ParamsNumeric+ParamsValue
 ///     )]
 ///     struct ParamDoublePropertySet {
@@ -74,7 +74,7 @@ use crate::{
 ///             #[prop(kOfxParamPropDefault)]
 ///             param_default: [ty_one_of!(Int | Double | String | Pointer)],
 ///             // …
-///             #[prop(write = host, kOfxParamPropIsAnimating)]
+///             #[prop(write = "host", kOfxParamPropIsAnimating)]
 ///             param_is_animating: Bool,
 ///             // …
 ///         }
@@ -107,7 +107,7 @@ impl syn::parse::Parse for Input {
     }
 }
 
-/// A `#[propset([monomorphization = { … }, ]write = …[, refs = …])] struct … { … }` item.
+/// A `#[propset([monomorphization = { … }, ]write = "…"[, refs = …])] struct … { … }` item.
 pub struct InputPropertySet {
     pub name: syn::Ident,
     pub monomorphization: Option<InputPropertySetMonomorphization>,
@@ -120,7 +120,7 @@ pub struct InputPropertySet {
 
 impl syn::parse::Parse for InputPropertySet {
     fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
-        // `#[propset([monomorphization = { … }, ]write = …[, refs = A+B+…])]`
+        // `#[propset([monomorphization = { … }, ]write = "…"[, refs = A+B+…])]`
         input.parse::<syn::Token![#]>()?;
         let content;
         syn::bracketed!(content in input);
@@ -244,7 +244,7 @@ impl InputPropertySet {
                     for write in &specified_writes[1..] {
                         if *write != first {
                             return Err(syn::Error::new_spanned(
-                                write.ident(),
+                                write.lit_str(),
                                 format!(
                                     "conflicting `write` specifications for property `{}`: `{}` and `{}`",
                                     item.cname,
@@ -394,7 +394,7 @@ impl syn::parse::Parse for InputPropertyItem {
     }
 }
 
-/// The `#[prop([write = …,] k…)]` attribute on an
+/// The `#[prop([write = "…",] k…)]` attribute on an
 /// [`InputPropertyItem`].
 pub struct InputPropAttribute {
     pub write: Option<InputWriteSide>,
@@ -604,15 +604,15 @@ impl Iterator for OpenFXTypeExpressiveIterator {
 /// - `Plugin`: the plugin writes the property.
 #[derive(PartialEq)]
 pub enum InputWriteSide {
-    All(syn::Ident),
-    Host(syn::Ident),
-    Plugin(syn::Ident),
+    All(syn::LitStr),
+    Host(syn::LitStr),
+    Plugin(syn::LitStr),
 }
 
 impl syn::parse::Parse for InputWriteSide {
     fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
-        let side = input.parse::<syn::Ident>()?;
-        match side.to_string().as_str() {
+        let side = input.parse::<syn::LitStr>()?;
+        match side.value().as_str() {
             "all" => Ok(Self::All(side)),
             "host" => Ok(Self::Host(side)),
             "plugin" => Ok(Self::Plugin(side)),
@@ -625,9 +625,9 @@ impl syn::parse::Parse for InputWriteSide {
 }
 
 impl InputWriteSide {
-    pub fn ident(&self) -> &syn::Ident {
+    pub fn lit_str(&self) -> &syn::LitStr {
         match self {
-            Self::All(ident) | Self::Host(ident) | Self::Plugin(ident) => ident,
+            Self::All(lit) | Self::Host(lit) | Self::Plugin(lit) => lit,
         }
     }
 
