@@ -4,7 +4,9 @@ use std::{
 };
 
 use clap::Parser;
-use openfx_codegen_config::{CodegenConfig, CodegenConfigStringMatcherAnyOf};
+use openfx_codegen_config::{
+    CodegenConfigStringMatcherAnyOf, openfx_codegen_config::CodegenConfig,
+};
 
 #[derive(clap::Parser)]
 struct Cli {
