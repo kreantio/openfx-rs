@@ -265,12 +265,12 @@ fn get_cname(var: &InputItem, enum_name: &str) -> String {
 /// #[make_action_enum]
 /// enum ImageEffectAction {
 ///     // …
-///     #[action(core, handle = ImageEffectInstance, in_args)]
+///     #[action(core, handle(ImageEffectInstance), in_args)]
 ///     InstanceChanged,
 ///     #[action(core)]
 ///     Load,
 ///     // …
-///     #[action(handle = ImageEffectInstance, in_args, out_args)]
+///     #[action(handle(ImageEffectInstance), in_args, out_args)]
 ///     IsIdentity,
 ///     // …
 /// }
@@ -347,9 +347,16 @@ impl syn::parse::Parse for InputItemMeta {
                     }
                 }
                 "handle" => {
-                    inner.parse::<syn::Token![=]>()?;
-                    if handle.replace(inner.parse()?).is_some() {
+                    let handle_content;
+                    syn::parenthesized!(handle_content in inner);
+                    if handle.replace(handle_content.parse()?).is_some() {
                         return Err(syn::Error::new_spanned(key, "duplicate `handle`"));
+                    }
+                    if !handle_content.is_empty() {
+                        return Err(syn::Error::new(
+                            handle_content.span(),
+                            "unexpected content in `handle`",
+                        ));
                     }
                 }
                 "in_args" => {

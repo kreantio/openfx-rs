@@ -1,361 +1,361 @@
 #[openfx_internal_macros::low_make_property_set_structs]
 mod __ {
-    # [propset (write = plugin)]
+    #[propset(write = "plugin")]
     struct ImageClipDescriptorPropertySet {
-        # [prop (@ OfxImageClipPropFieldExtraction)]
+        #[prop(::kOfxImageClipPropFieldExtraction)]
         image_clip_field_extraction: ty_enum!(ImageClipPropFieldExtraction),
-        # [prop (@ OfxImageClipPropIsMask)]
+        #[prop(::kOfxImageClipPropIsMask)]
         image_clip_is_mask: Bool,
-        # [prop (@ OfxImageClipPropOptional)]
+        #[prop(::kOfxImageClipPropOptional)]
         image_clip_optional: Bool,
-        # [prop (@ OfxImageEffectPropSupportedComponents)]
+        #[prop(::kOfxImageEffectPropSupportedComponents)]
         image_effect_supported_components: [ty_enum!(ImageEffectPropSupportedComponents)],
-        # [prop (@ OfxImageEffectPropSupportsTiles)]
+        #[prop(::kOfxImageEffectPropSupportsTiles)]
         image_effect_supports_tiles: Bool,
-        # [prop (@ OfxImageEffectPropTemporalClipAccess)]
+        #[prop(::kOfxImageEffectPropTemporalClipAccess)]
         image_effect_temporal_clip_access: Bool,
-        # [prop (@ OfxPropLabel)]
+        #[prop(::kOfxPropLabel)]
         label: String,
-        # [prop (@ OfxPropLongLabel)]
+        #[prop(::kOfxPropLongLabel)]
         long_label: String,
-        # [prop (@ OfxPropName)]
+        #[prop(::kOfxPropName)]
         name: String,
-        # [prop (@ OfxPropShortLabel)]
+        #[prop(::kOfxPropShortLabel)]
         short_label: String,
-        # [prop (@ OfxPropType)]
+        #[prop(::kOfxPropType)]
         r#type: String,
     }
-    # [propset (write = host)]
+    #[propset(write = "host")]
     struct ImageClipInstancePropertySet {
-        # [prop (@ OfxImageClipPropColourspace)]
+        #[prop(::kOfxImageClipPropColourspace)]
         image_clip_colourspace: String,
-        # [prop (@ OfxImageClipPropConnected)]
+        #[prop(::kOfxImageClipPropConnected)]
         image_clip_connected: Bool,
-        # [prop (@ OfxImageClipPropContinuousSamples)]
+        #[prop(::kOfxImageClipPropContinuousSamples)]
         image_clip_continuous_samples: Bool,
-        # [prop (@ OfxImageClipPropFieldExtraction)]
+        #[prop(::kOfxImageClipPropFieldExtraction)]
         image_clip_field_extraction: ty_enum!(ImageClipPropFieldExtraction),
-        # [prop (@ OfxImageClipPropFieldOrder)]
+        #[prop(::kOfxImageClipPropFieldOrder)]
         image_clip_field_order: ty_enum!(ImageClipPropFieldOrder),
-        # [prop (@ OfxImageClipPropIsMask)]
+        #[prop(::kOfxImageClipPropIsMask)]
         image_clip_is_mask: Bool,
-        # [prop (@ OfxImageClipPropOptional)]
+        #[prop(::kOfxImageClipPropOptional)]
         image_clip_optional: Bool,
-        # [prop (@ OfxImageClipPropPreferredColourspaces)]
+        #[prop(::kOfxImageClipPropPreferredColourspaces)]
         image_clip_preferred_colourspaces: [String],
-        # [prop (@ OfxImageClipPropUnmappedComponents)]
+        #[prop(::kOfxImageClipPropUnmappedComponents)]
         image_clip_unmapped_components: ty_enum!(ImageClipPropUnmappedComponents),
-        # [prop (@ OfxImageClipPropUnmappedPixelDepth)]
+        #[prop(::kOfxImageClipPropUnmappedPixelDepth)]
         image_clip_unmapped_pixel_depth: ty_enum!(ImageClipPropUnmappedPixelDepth),
-        # [prop (@ OfxImageEffectPropComponents)]
+        #[prop(::kOfxImageEffectPropComponents)]
         image_effect_components: ty_enum!(ImageEffectPropComponents),
-        # [prop (@ OfxImageEffectPropFrameRange)]
+        #[prop(::kOfxImageEffectPropFrameRange)]
         image_effect_frame_range: [Double; 2],
-        # [prop (@ OfxImageEffectPropFrameRate)]
+        #[prop(::kOfxImageEffectPropFrameRate)]
         image_effect_frame_rate: Double,
-        # [prop (@ OfxImageEffectPropPixelDepth)]
+        #[prop(::kOfxImageEffectPropPixelDepth)]
         image_effect_pixel_depth: ty_enum!(ImageEffectPropPixelDepth),
-        # [prop (@ OfxImageEffectPropPreMultiplication)]
+        #[prop(::kOfxImageEffectPropPreMultiplication)]
         image_effect_pre_multiplication: ty_enum!(ImageEffectPropPreMultiplication),
-        # [prop (@ OfxImageEffectPropSupportedComponents)]
+        #[prop(::kOfxImageEffectPropSupportedComponents)]
         image_effect_supported_components: [ty_enum!(ImageEffectPropSupportedComponents)],
-        # [prop (@ OfxImageEffectPropSupportsTiles)]
+        #[prop(::kOfxImageEffectPropSupportsTiles)]
         image_effect_supports_tiles: Bool,
-        # [prop (@ OfxImageEffectPropTemporalClipAccess)]
+        #[prop(::kOfxImageEffectPropTemporalClipAccess)]
         image_effect_temporal_clip_access: Bool,
-        # [prop (@ OfxImageEffectPropUnmappedFrameRange)]
+        #[prop(::kOfxImageEffectPropUnmappedFrameRange)]
         image_effect_unmapped_frame_range: [Double; 2],
-        # [prop (@ OfxImageEffectPropUnmappedFrameRate)]
+        #[prop(::kOfxImageEffectPropUnmappedFrameRate)]
         image_effect_unmapped_frame_rate: Double,
-        # [prop (@ OfxImagePropPixelAspectRatio)]
+        #[prop(::kOfxImagePropPixelAspectRatio)]
         image_pixel_aspect_ratio: Double,
-        # [prop (@ OfxPropLabel)]
+        #[prop(::kOfxPropLabel)]
         label: String,
-        # [prop (@ OfxPropLongLabel)]
+        #[prop(::kOfxPropLongLabel)]
         long_label: String,
-        # [prop (@ OfxPropName)]
+        #[prop(::kOfxPropName)]
         name: String,
-        # [prop (@ OfxPropShortLabel)]
+        #[prop(::kOfxPropShortLabel)]
         short_label: String,
-        # [prop (@ OfxPropType)]
+        #[prop(::kOfxPropType)]
         r#type: String,
     }
-    # [propset (write = plugin)]
+    #[propset(write = "plugin")]
     struct ImageEffectDescriptorPropertySet {
-        # [prop (@ OfxImageEffectInstancePropSequentialRender)]
+        #[prop(::kOfxImageEffectInstancePropSequentialRender)]
         image_effect_instance_sequential_render: Int,
-        # [prop (@ OfxImageEffectPluginPropFieldRenderTwiceAlways)]
+        #[prop(::kOfxImageEffectPluginPropFieldRenderTwiceAlways)]
         image_effect_plugin_field_render_twice_always: Bool,
-        # [prop (@ OfxImageEffectPluginPropGrouping)]
+        #[prop(::kOfxImageEffectPluginPropGrouping)]
         image_effect_plugin_grouping: String,
-        # [prop (@ OfxImageEffectPluginPropHostFrameThreading)]
+        #[prop(::kOfxImageEffectPluginPropHostFrameThreading)]
         image_effect_plugin_host_frame_threading: Bool,
-        # [prop (@ OfxImageEffectPluginPropObsolete)]
+        #[prop(::kOfxImageEffectPluginPropObsolete)]
         image_effect_plugin_obsolete: Bool,
-        # [prop (@ OfxImageEffectPluginPropOverlayInteractV1)]
+        #[prop(::kOfxImageEffectPluginPropOverlayInteractV1)]
         image_effect_plugin_overlay_interact_v1: Pointer,
-        # [prop (@ OfxImageEffectPluginPropOverlayInteractV2)]
+        #[prop(::kOfxImageEffectPluginPropOverlayInteractV2)]
         image_effect_plugin_overlay_interact_v2: Pointer,
-        # [prop (@ OfxImageEffectPluginPropSingleInstance)]
+        #[prop(::kOfxImageEffectPluginPropSingleInstance)]
         image_effect_plugin_single_instance: Bool,
-        # [prop (@ OfxImageEffectPluginRenderThreadSafety)]
+        #[prop(::kOfxImageEffectPluginRenderThreadSafety)]
         image_effect_plugin_render_thread_safety: ty_enum!(ImageEffectPluginRenderThreadSafety),
-        # [prop (@ OfxImageEffectPropCPURenderSupported)]
+        #[prop(::kOfxImageEffectPropCPURenderSupported)]
         image_effect_cpu_render_supported: ty_enum!(ImageEffectPropCPURenderSupported),
-        # [prop (@ OfxImageEffectPropClipPreferencesSlaveParam)]
+        #[prop(::kOfxImageEffectPropClipPreferencesSlaveParam)]
         image_effect_clip_preferences_slave_param: [String],
-        # [prop (@ OfxImageEffectPropColourManagementAvailableConfigs)]
+        #[prop(::kOfxImageEffectPropColourManagementAvailableConfigs)]
         image_effect_colour_management_available_configs: [String],
-        # [prop (@ OfxImageEffectPropColourManagementStyle)]
+        #[prop(::kOfxImageEffectPropColourManagementStyle)]
         image_effect_colour_management_style: ty_enum!(ImageEffectPropColourManagementStyle),
-        # [prop (@ OfxImageEffectPropNoSpatialAwareness)]
+        #[prop(::kOfxImageEffectPropNoSpatialAwareness)]
         image_effect_no_spatial_awareness: ty_enum!(ImageEffectPropNoSpatialAwareness),
-        # [prop (@ OfxImageEffectPropOpenCLSupported)]
+        #[prop(::kOfxImageEffectPropOpenCLSupported)]
         image_effect_open_cl_supported: ty_enum!(ImageEffectPropOpenCLSupported),
-        # [prop (@ OfxImageEffectPropOpenGLRenderSupported)]
+        #[prop(::kOfxImageEffectPropOpenGLRenderSupported)]
         image_effect_open_gl_render_supported: ty_enum!(ImageEffectPropOpenGLRenderSupported),
-        # [prop (@ OfxImageEffectPropSupportedContexts)]
+        #[prop(::kOfxImageEffectPropSupportedContexts)]
         image_effect_supported_contexts: [ty_enum!(ImageEffectPropSupportedContexts)],
-        # [prop (@ OfxImageEffectPropSupportedPixelDepths)]
+        #[prop(::kOfxImageEffectPropSupportedPixelDepths)]
         image_effect_supported_pixel_depths: [ty_enum!(ImageEffectPropSupportedPixelDepths)],
-        # [prop (@ OfxImageEffectPropSupportsMultiResolution)]
+        #[prop(::kOfxImageEffectPropSupportsMultiResolution)]
         image_effect_supports_multi_resolution: Bool,
-        # [prop (@ OfxImageEffectPropSupportsMultipleClipDepths)]
+        #[prop(::kOfxImageEffectPropSupportsMultipleClipDepths)]
         image_effect_supports_multiple_clip_depths: Bool,
-        # [prop (@ OfxImageEffectPropSupportsMultipleClipPARs)]
+        #[prop(::kOfxImageEffectPropSupportsMultipleClipPARs)]
         image_effect_supports_multiple_clip_pa_rs: Bool,
-        # [prop (@ OfxImageEffectPropSupportsTiles)]
+        #[prop(::kOfxImageEffectPropSupportsTiles)]
         image_effect_supports_tiles: Bool,
-        # [prop (@ OfxImageEffectPropTemporalClipAccess)]
+        #[prop(::kOfxImageEffectPropTemporalClipAccess)]
         image_effect_temporal_clip_access: Bool,
-        # [prop (@ OfxOpenGLPropPixelDepth)]
+        #[prop(::kOfxOpenGLPropPixelDepth)]
         open_gl_pixel_depth: [ty_enum!(OpenGLPropPixelDepth)],
-        # [prop (write = host , @ OfxPluginPropFilePath)]
+        #[prop(write = "host", ::kOfxPluginPropFilePath)]
         plugin_file_path: String,
-        # [prop (@ OfxPropLabel)]
+        #[prop(::kOfxPropLabel)]
         label: String,
-        # [prop (@ OfxPropLongLabel)]
+        #[prop(::kOfxPropLongLabel)]
         long_label: String,
-        # [prop (@ OfxPropPluginDescription)]
+        #[prop(::kOfxPropPluginDescription)]
         plugin_description: String,
-        # [prop (@ OfxPropShortLabel)]
+        #[prop(::kOfxPropShortLabel)]
         short_label: String,
-        # [prop (@ OfxPropType)]
+        #[prop(::kOfxPropType)]
         r#type: String,
-        # [prop (@ OfxPropVersion)]
+        #[prop(::kOfxPropVersion)]
         version: [Int],
-        # [prop (@ OfxPropVersionLabel)]
+        #[prop(::kOfxPropVersionLabel)]
         version_label: String,
     }
-    # [propset (write = host)]
+    #[propset(write = "host")]
     struct ImageEffectInstancePropertySet {
-        # [prop (@ OfxImageEffectInstancePropEffectDuration)]
+        #[prop(::kOfxImageEffectInstancePropEffectDuration)]
         image_effect_instance_effect_duration: Double,
-        # [prop (@ OfxImageEffectInstancePropSequentialRender)]
+        #[prop(::kOfxImageEffectInstancePropSequentialRender)]
         image_effect_instance_sequential_render: Int,
-        # [prop (@ OfxImageEffectPropCPURenderSupported)]
+        #[prop(::kOfxImageEffectPropCPURenderSupported)]
         image_effect_cpu_render_supported: ty_enum!(ImageEffectPropCPURenderSupported),
-        # [prop (@ OfxImageEffectPropColourManagementConfig)]
+        #[prop(::kOfxImageEffectPropColourManagementConfig)]
         image_effect_colour_management_config: String,
-        # [prop (@ OfxImageEffectPropColourManagementStyle)]
+        #[prop(::kOfxImageEffectPropColourManagementStyle)]
         image_effect_colour_management_style: ty_enum!(ImageEffectPropColourManagementStyle),
-        # [prop (@ OfxImageEffectPropContext)]
+        #[prop(::kOfxImageEffectPropContext)]
         image_effect_context: ty_enum!(ImageEffectPropContext),
-        # [prop (@ OfxImageEffectPropDisplayColourspace)]
+        #[prop(::kOfxImageEffectPropDisplayColourspace)]
         image_effect_display_colourspace: String,
-        # [prop (@ OfxImageEffectPropFrameRate)]
+        #[prop(::kOfxImageEffectPropFrameRate)]
         image_effect_frame_rate: Double,
-        # [prop (@ OfxImageEffectPropOCIOConfig)]
+        #[prop(::kOfxImageEffectPropOCIOConfig)]
         image_effect_ocio_config: String,
-        # [prop (@ OfxImageEffectPropOCIODisplay)]
+        #[prop(::kOfxImageEffectPropOCIODisplay)]
         image_effect_ocio_display: String,
-        # [prop (@ OfxImageEffectPropOCIOView)]
+        #[prop(::kOfxImageEffectPropOCIOView)]
         image_effect_ocio_view: String,
-        # [prop (@ OfxImageEffectPropOpenGLRenderSupported)]
+        #[prop(::kOfxImageEffectPropOpenGLRenderSupported)]
         image_effect_open_gl_render_supported: ty_enum!(ImageEffectPropOpenGLRenderSupported),
-        # [prop (@ OfxImageEffectPropPluginHandle)]
+        #[prop(::kOfxImageEffectPropPluginHandle)]
         image_effect_plugin_handle: Pointer,
-        # [prop (@ OfxImageEffectPropProjectExtent)]
+        #[prop(::kOfxImageEffectPropProjectExtent)]
         image_effect_project_extent: [Double; 2],
-        # [prop (@ OfxImageEffectPropProjectOffset)]
+        #[prop(::kOfxImageEffectPropProjectOffset)]
         image_effect_project_offset: [Double; 2],
-        # [prop (@ OfxImageEffectPropProjectPixelAspectRatio)]
+        #[prop(::kOfxImageEffectPropProjectPixelAspectRatio)]
         image_effect_project_pixel_aspect_ratio: Double,
-        # [prop (@ OfxImageEffectPropProjectSize)]
+        #[prop(::kOfxImageEffectPropProjectSize)]
         image_effect_project_size: [Double; 2],
-        # [prop (@ OfxImageEffectPropSupportsTiles)]
+        #[prop(::kOfxImageEffectPropSupportsTiles)]
         image_effect_supports_tiles: Bool,
-        # [prop (write = all , @ OfxPropInstanceData)]
+        #[prop(write = "all", ::kOfxPropInstanceData)]
         instance_data: Pointer,
-        # [prop (@ OfxPropIsInteractive)]
+        #[prop(::kOfxPropIsInteractive)]
         is_interactive: Bool,
-        # [prop (@ OfxPropType)]
+        #[prop(::kOfxPropType)]
         r#type: String,
     }
-    # [propset (write = host)]
+    #[propset(write = "host")]
     struct ImageInstancePropertySet {
-        # [prop (@ OfxImageEffectPropComponents)]
+        #[prop(::kOfxImageEffectPropComponents)]
         image_effect_components: ty_enum!(ImageEffectPropComponents),
-        # [prop (@ OfxImageEffectPropPixelDepth)]
+        #[prop(::kOfxImageEffectPropPixelDepth)]
         image_effect_pixel_depth: ty_enum!(ImageEffectPropPixelDepth),
-        # [prop (@ OfxImageEffectPropPreMultiplication)]
+        #[prop(::kOfxImageEffectPropPreMultiplication)]
         image_effect_pre_multiplication: ty_enum!(ImageEffectPropPreMultiplication),
-        # [prop (@ OfxImageEffectPropRenderScale)]
+        #[prop(::kOfxImageEffectPropRenderScale)]
         image_effect_render_scale: [Double; 2],
-        # [prop (@ OfxImagePropBounds)]
+        #[prop(::kOfxImagePropBounds)]
         image_bounds: [Int; 4],
-        # [prop (@ OfxImagePropData)]
+        #[prop(::kOfxImagePropData)]
         image_data: Pointer,
-        # [prop (@ OfxImagePropField)]
+        #[prop(::kOfxImagePropField)]
         image_field: ty_enum!(ImagePropField),
-        # [prop (@ OfxImagePropPixelAspectRatio)]
+        #[prop(::kOfxImagePropPixelAspectRatio)]
         image_pixel_aspect_ratio: Double,
-        # [prop (@ OfxImagePropRegionOfDefinition)]
+        #[prop(::kOfxImagePropRegionOfDefinition)]
         image_region_of_definition: [Int; 4],
-        # [prop (@ OfxImagePropRowBytes)]
+        #[prop(::kOfxImagePropRowBytes)]
         image_row_bytes: Int,
-        # [prop (@ OfxImagePropUniqueIdentifier)]
+        #[prop(::kOfxImagePropUniqueIdentifier)]
         image_unique_identifier: String,
-        # [prop (@ OfxPropType)]
+        #[prop(::kOfxPropType)]
         r#type: String,
     }
-    # [propset (write = host)]
+    #[propset(write = "host")]
     struct ImageEffectHostDescriptorPropertySet {
-        # [prop (@ OfxImageEffectHostPropIsBackground)]
+        #[prop(::kOfxImageEffectHostPropIsBackground)]
         image_effect_host_is_background: Bool,
-        # [prop (@ OfxImageEffectHostPropNativeOrigin)]
+        #[prop(::kOfxImageEffectHostPropNativeOrigin)]
         image_effect_host_native_origin: ty_enum!(ImageEffectHostPropNativeOrigin),
-        # [prop (@ OfxImageEffectInstancePropSequentialRender)]
+        #[prop(::kOfxImageEffectInstancePropSequentialRender)]
         image_effect_instance_sequential_render: Int,
-        # [prop (@ OfxImageEffectPropCPURenderSupported)]
+        #[prop(::kOfxImageEffectPropCPURenderSupported)]
         image_effect_cpu_render_supported: ty_enum!(ImageEffectPropCPURenderSupported),
-        # [prop (@ OfxImageEffectPropColourManagementAvailableConfigs)]
+        #[prop(::kOfxImageEffectPropColourManagementAvailableConfigs)]
         image_effect_colour_management_available_configs: [String],
-        # [prop (@ OfxImageEffectPropColourManagementStyle)]
+        #[prop(::kOfxImageEffectPropColourManagementStyle)]
         image_effect_colour_management_style: ty_enum!(ImageEffectPropColourManagementStyle),
-        # [prop (@ OfxImageEffectPropOpenCLSupported)]
+        #[prop(::kOfxImageEffectPropOpenCLSupported)]
         image_effect_open_cl_supported: ty_enum!(ImageEffectPropOpenCLSupported),
-        # [prop (@ OfxImageEffectPropOpenGLRenderSupported)]
+        #[prop(::kOfxImageEffectPropOpenGLRenderSupported)]
         image_effect_open_gl_render_supported: ty_enum!(ImageEffectPropOpenGLRenderSupported),
-        # [prop (@ OfxImageEffectPropRenderQualityDraft)]
+        #[prop(::kOfxImageEffectPropRenderQualityDraft)]
         image_effect_render_quality_draft: Bool,
-        # [prop (@ OfxImageEffectPropSetableFielding)]
+        #[prop(::kOfxImageEffectPropSetableFielding)]
         image_effect_setable_fielding: Bool,
-        # [prop (@ OfxImageEffectPropSetableFrameRate)]
+        #[prop(::kOfxImageEffectPropSetableFrameRate)]
         image_effect_setable_frame_rate: Bool,
-        # [prop (@ OfxImageEffectPropSupportedComponents)]
+        #[prop(::kOfxImageEffectPropSupportedComponents)]
         image_effect_supported_components: [ty_enum!(ImageEffectPropSupportedComponents)],
-        # [prop (@ OfxImageEffectPropSupportedContexts)]
+        #[prop(::kOfxImageEffectPropSupportedContexts)]
         image_effect_supported_contexts: [ty_enum!(ImageEffectPropSupportedContexts)],
-        # [prop (@ OfxImageEffectPropSupportsMultiResolution)]
+        #[prop(::kOfxImageEffectPropSupportsMultiResolution)]
         image_effect_supports_multi_resolution: Bool,
-        # [prop (@ OfxImageEffectPropSupportsMultipleClipDepths)]
+        #[prop(::kOfxImageEffectPropSupportsMultipleClipDepths)]
         image_effect_supports_multiple_clip_depths: Bool,
-        # [prop (@ OfxImageEffectPropSupportsMultipleClipPARs)]
+        #[prop(::kOfxImageEffectPropSupportsMultipleClipPARs)]
         image_effect_supports_multiple_clip_pa_rs: Bool,
-        # [prop (@ OfxImageEffectPropSupportsOverlays)]
+        #[prop(::kOfxImageEffectPropSupportsOverlays)]
         image_effect_supports_overlays: Bool,
-        # [prop (@ OfxImageEffectPropSupportsTiles)]
+        #[prop(::kOfxImageEffectPropSupportsTiles)]
         image_effect_supports_tiles: Bool,
-        # [prop (@ OfxImageEffectPropTemporalClipAccess)]
+        #[prop(::kOfxImageEffectPropTemporalClipAccess)]
         image_effect_temporal_clip_access: Bool,
-        # [prop (@ OfxParamHostPropMaxPages)]
+        #[prop(::kOfxParamHostPropMaxPages)]
         param_host_max_pages: Int,
-        # [prop (@ OfxParamHostPropMaxParameters)]
+        #[prop(::kOfxParamHostPropMaxParameters)]
         param_host_max_parameters: Int,
-        # [prop (@ OfxParamHostPropPageRowColumnCount)]
+        #[prop(::kOfxParamHostPropPageRowColumnCount)]
         param_host_page_row_column_count: [Int; 2],
-        # [prop (@ OfxParamHostPropSupportsBooleanAnimation)]
+        #[prop(::kOfxParamHostPropSupportsBooleanAnimation)]
         param_host_supports_boolean_animation: Bool,
-        # [prop (@ OfxParamHostPropSupportsChoiceAnimation)]
+        #[prop(::kOfxParamHostPropSupportsChoiceAnimation)]
         param_host_supports_choice_animation: Bool,
-        # [prop (@ OfxParamHostPropSupportsCustomAnimation)]
+        #[prop(::kOfxParamHostPropSupportsCustomAnimation)]
         param_host_supports_custom_animation: Bool,
-        # [prop (@ OfxParamHostPropSupportsCustomInteract)]
+        #[prop(::kOfxParamHostPropSupportsCustomInteract)]
         param_host_supports_custom_interact: Bool,
-        # [prop (@ OfxParamHostPropSupportsParametricAnimation)]
+        #[prop(::kOfxParamHostPropSupportsParametricAnimation)]
         param_host_supports_parametric_animation: Bool,
-        # [prop (@ OfxParamHostPropSupportsStrChoice)]
+        #[prop(::kOfxParamHostPropSupportsStrChoice)]
         param_host_supports_str_choice: Bool,
-        # [prop (@ OfxParamHostPropSupportsStrChoiceAnimation)]
+        #[prop(::kOfxParamHostPropSupportsStrChoiceAnimation)]
         param_host_supports_str_choice_animation: Bool,
-        # [prop (@ OfxParamHostPropSupportsStringAnimation)]
+        #[prop(::kOfxParamHostPropSupportsStringAnimation)]
         param_host_supports_string_animation: Bool,
-        # [prop (@ OfxPropAPIVersion)]
+        #[prop(::kOfxPropAPIVersion)]
         api_version: [Int],
-        # [prop (@ OfxPropHostOSHandle)]
+        #[prop(::kOfxPropHostOSHandle)]
         host_os_handle: Pointer,
-        # [prop (@ OfxPropLabel)]
+        #[prop(::kOfxPropLabel)]
         label: String,
-        # [prop (@ OfxPropName)]
+        #[prop(::kOfxPropName)]
         name: String,
-        # [prop (@ OfxPropType)]
+        #[prop(::kOfxPropType)]
         r#type: String,
-        # [prop (@ OfxPropVersion)]
+        #[prop(::kOfxPropVersion)]
         version: [Int],
-        # [prop (@ OfxPropVersionLabel)]
+        #[prop(::kOfxPropVersionLabel)]
         version_label: String,
     }
-    # [propset (write = host)]
+    #[propset(write = "host")]
     struct InteractDescriptorPropertySet {
-        # [prop (@ OfxInteractPropBitDepth)]
+        #[prop(::kOfxInteractPropBitDepth)]
         interact_bit_depth: Int,
-        # [prop (@ OfxInteractPropHasAlpha)]
+        #[prop(::kOfxInteractPropHasAlpha)]
         interact_has_alpha: Bool,
     }
-    # [propset (write = host)]
+    #[propset(write = "host")]
     struct InteractInstancePropertySet {
-        # [prop (@ OfxInteractPropBackgroundColour)]
+        #[prop(::kOfxInteractPropBackgroundColour)]
         interact_background_colour: [Double; 3],
-        # [prop (@ OfxInteractPropBitDepth)]
+        #[prop(::kOfxInteractPropBitDepth)]
         interact_bit_depth: Int,
-        # [prop (@ OfxInteractPropHasAlpha)]
+        #[prop(::kOfxInteractPropHasAlpha)]
         interact_has_alpha: Bool,
-        # [prop (@ OfxInteractPropPixelScale)]
+        #[prop(::kOfxInteractPropPixelScale)]
         interact_pixel_scale: [Double; 2],
-        # [prop (write = plugin , @ OfxInteractPropSlaveToParam)]
+        #[prop(write = "plugin", ::kOfxInteractPropSlaveToParam)]
         interact_slave_to_param: [String],
-        # [prop (@ OfxInteractPropSuggestedColour)]
+        #[prop(::kOfxInteractPropSuggestedColour)]
         interact_suggested_colour: [Double; 3],
-        # [prop (@ OfxPropEffectInstance)]
+        #[prop(::kOfxPropEffectInstance)]
         effect_instance: Pointer,
-        # [prop (write = all , @ OfxPropInstanceData)]
+        #[prop(write = "all", ::kOfxPropInstanceData)]
         instance_data: Pointer,
     }
-    # [propset (write = host)]
+    #[propset(write = "host")]
     struct OpenGLTexturePropertySet {
-        # [prop (@ OfxImageEffectPropComponents)]
+        #[prop(::kOfxImageEffectPropComponents)]
         image_effect_components: ty_enum!(ImageEffectPropComponents),
-        # [prop (@ OfxImageEffectPropOpenGLTextureIndex)]
+        #[prop(::kOfxImageEffectPropOpenGLTextureIndex)]
         image_effect_open_gl_texture_index: Int,
-        # [prop (@ OfxImageEffectPropOpenGLTextureTarget)]
+        #[prop(::kOfxImageEffectPropOpenGLTextureTarget)]
         image_effect_open_gl_texture_target: Int,
-        # [prop (@ OfxImageEffectPropPixelDepth)]
+        #[prop(::kOfxImageEffectPropPixelDepth)]
         image_effect_pixel_depth: ty_enum!(ImageEffectPropPixelDepth),
-        # [prop (@ OfxImageEffectPropPreMultiplication)]
+        #[prop(::kOfxImageEffectPropPreMultiplication)]
         image_effect_pre_multiplication: ty_enum!(ImageEffectPropPreMultiplication),
-        # [prop (@ OfxImageEffectPropRenderScale)]
+        #[prop(::kOfxImageEffectPropRenderScale)]
         image_effect_render_scale: [Double; 2],
-        # [prop (@ OfxImagePropBounds)]
+        #[prop(::kOfxImagePropBounds)]
         image_bounds: [Int; 4],
-        # [prop (@ OfxImagePropField)]
+        #[prop(::kOfxImagePropField)]
         image_field: ty_enum!(ImagePropField),
-        # [prop (@ OfxImagePropPixelAspectRatio)]
+        #[prop(::kOfxImagePropPixelAspectRatio)]
         image_pixel_aspect_ratio: Double,
-        # [prop (@ OfxImagePropRegionOfDefinition)]
+        #[prop(::kOfxImagePropRegionOfDefinition)]
         image_region_of_definition: [Int; 4],
-        # [prop (@ OfxImagePropRowBytes)]
+        #[prop(::kOfxImagePropRowBytes)]
         image_row_bytes: Int,
-        # [prop (@ OfxImagePropUniqueIdentifier)]
+        #[prop(::kOfxImagePropUniqueIdentifier)]
         image_unique_identifier: String,
-        # [prop (@ OfxPropType)]
+        #[prop(::kOfxPropType)]
         r#type: String,
     }
-    # [propset (write = plugin)]
+    #[propset(write = "plugin")]
     struct ParamSetPropertySet {
-        # [prop (@ OfxPluginPropParamPageOrder)]
+        #[prop(::kOfxPluginPropParamPageOrder)]
         plugin_param_page_order: [String],
-        # [prop (@ OfxPropParamSetNeedsSyncing)]
+        #[prop(::kOfxPropParamSetNeedsSyncing)]
         param_set_needs_syncing: Bool,
     }
 }

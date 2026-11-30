@@ -28,39 +28,39 @@ use crate::{
 ///
 /// ```rust,ignore
 /// make_property_set_structs! {
-///     #[propset(write = host)]
+///     #[propset(write = "host")]
 ///     struct ImageClipInstancePropertySet {
 ///         // …
-///         #[prop(@OfxImageEffectPropPreMultiplication)]
+///         #[prop(kOfxImageEffectPropPreMultiplication)]
 ///         image_effect_pre_multiplication: ty_enum!(ImageEffectPropPreMultiplication),
-///         #[prop(@OfxImageEffectPropSupportedComponents)]
+///         #[prop(kOfxImageEffectPropSupportedComponents)]
 ///         image_effect_supported_components: [ty_enum!(ImageEffectPropSupportedComponents)],
-///         #[prop(@OfxImageEffectPropSupportsTiles)]
+///         #[prop(kOfxImageEffectPropSupportsTiles)]
 ///         image_effect_supports_tiles: Bool,
 ///         // …
-///         #[prop(@OfxPropType)]
+///         #[prop(kOfxPropType)]
 ///         r#type: String,
 ///     }
-///     #[propset(write = plugin)]
+///     #[propset(write = "plugin")]
 ///     struct ImageEffectDescriptorPropertySet {
 ///         // …
-///         #[prop(@OfxImageEffectPluginPropOverlayInteractV1)]
+///         #[prop(kOfxImageEffectPluginPropOverlayInteractV1)]
 ///         image_effect_plugin_overlay_interact_v1: Pointer,
 ///         // …
-///         #[prop(write = host, @OfxPluginPropFilePath)]
+///         #[prop(write = "host", kOfxPluginPropFilePath)]
 ///         plugin_file_path: String,
 ///         // …
-///         #[prop(@OfxPropType)]
+///         #[prop(kOfxPropType)]
 ///         r#type: String,
 ///         // …
 ///     }
 ///     #[propset(
-///         monomorphization = {
-///             type = (Double; 1),
-///             allow_list = [param_default , param_display_max , param_display_min , param_max , param_min]
-///         },
-///         write = plugin,
-///         refs = ParamsAllButGroupPage+ParamsCommon+ParamsDouble+ParamsNumeric+ParamsValue
+///         monomorphization(
+///             type(Double, dim = 1),
+///             allow_list(param_default, param_display_max, param_display_min, param_max, param_min)
+///         ),
+///         write = "plugin",
+///         refs(ParamsAllButGroupPage, ParamsCommon, ParamsDouble, ParamsNumeric, ParamsValue)
 ///     )]
 ///     struct ParamDoublePropertySet {
 ///         // …
@@ -71,10 +71,10 @@ use crate::{
 ///         #[propsetdef]
 ///         struct ParamsValue {
 ///             // …
-///             #[prop(@OfxParamPropDefault)]
+///             #[prop(kOfxParamPropDefault)]
 ///             param_default: [ty_one_of!(Int | Double | String | Pointer)],
 ///             // …
-///             #[prop(write = host, @OfxParamPropIsAnimating)]
+///             #[prop(write = "host", kOfxParamPropIsAnimating)]
 ///             param_is_animating: Bool,
 ///             // …
 ///         }
@@ -107,20 +107,20 @@ impl syn::parse::Parse for Input {
     }
 }
 
-/// A `#[propset([monomorphization = { … }, ]write = …[, refs = …])] struct … { … }` item.
+/// A `#[propset([monomorphization(…), ]write = "…"[, refs(…)])] struct … { … }` item.
 pub struct InputPropertySet {
     pub name: syn::Ident,
     pub monomorphization: Option<InputPropertySetMonomorphization>,
     /// The default `write` side for properties which do not specify one.
     pub write: InputWriteSide,
     /// The `refs = …` propsetdef names, in order.
-    pub refs: syn::punctuated::Punctuated<syn::Ident, syn::Token![+]>,
+    pub refs: syn::punctuated::Punctuated<syn::Ident, syn::Token![,]>,
     pub items: syn::punctuated::Punctuated<InputPropertyItem, syn::Token![,]>,
 }
 
 impl syn::parse::Parse for InputPropertySet {
     fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
-        // `#[propset([monomorphization = { … }, ]write = …[, refs = A+B+…])]`
+        // `#[propset([monomorphization(…), ]write = "…"[, refs(A, B, …)])]`
         input.parse::<syn::Token![#]>()?;
         let content;
         syn::bracketed!(content in input);
@@ -136,8 +136,10 @@ impl syn::parse::Parse for InputPropertySet {
 
         let mut key = inner.parse::<syn::Ident>()?;
         let monomorphization = if key == "monomorphization" {
-            inner.parse::<syn::Token![=]>()?;
-            let monomorphization = InputPropertySetMonomorphization::parse(&inner)?;
+            let monomorphization_content;
+            syn::parenthesized!(monomorphization_content in inner);
+            let monomorphization =
+                InputPropertySetMonomorphization::parse(&monomorphization_content)?;
             inner.parse::<syn::Token![,]>()?;
             key = inner.parse::<syn::Ident>()?;
             Some(monomorphization)
@@ -158,8 +160,9 @@ impl syn::parse::Parse for InputPropertySet {
             if key != "refs" {
                 return Err(syn::Error::new_spanned(key, "expected `refs`"));
             }
-            inner.parse::<syn::Token![=]>()?;
-            syn::punctuated::Punctuated::parse_separated_nonempty(&inner)?
+            let refs_content;
+            syn::parenthesized!(refs_content in inner);
+            syn::punctuated::Punctuated::parse_separated_nonempty(&refs_content)?
         };
         if !inner.is_empty() {
             return Err(inner.error("unexpected tokens in `propset` attribute"));
@@ -200,7 +203,7 @@ impl InputPropertySet {
             specified_writes: &mut Vec<Vec<&'a InputWriteSide>>,
             seen: &mut HashMap<&'a syn::Ident, usize>,
         ) {
-            match seen.entry(&item.canonical_name) {
+            match seen.entry(&item.cname) {
                 std::collections::hash_map::Entry::Occupied(occupied) => {
                     if let Some(write) = &item.write {
                         specified_writes[*occupied.get()].push(write);
@@ -244,10 +247,10 @@ impl InputPropertySet {
                     for write in &specified_writes[1..] {
                         if *write != first {
                             return Err(syn::Error::new_spanned(
-                                write.ident(),
+                                write.lit_str(),
                                 format!(
                                     "conflicting `write` specifications for property `{}`: `{}` and `{}`",
-                                    item.canonical_name,
+                                    item.cname,
                                     first.as_str(),
                                     write.as_str(),
                                 ),
@@ -270,25 +273,23 @@ pub struct InputPropertySetMonomorphization {
 
 impl InputPropertySetMonomorphization {
     fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
-        let content;
-        syn::braced!(content in input);
-
-        let key = content.call(syn::Ident::parse_any)?;
+        let key = input.call(syn::Ident::parse_any)?;
         if key != "type" {
             return Err(syn::Error::new_spanned(key, "expected `type`"));
         }
-        content.parse::<syn::Token![=]>()?;
 
-        let ty = ParameterType::parse_option(&content)?;
+        let type_content;
+        syn::parenthesized!(type_content in input);
+        let ty = ParameterType::parse_option_alternative_style(&type_content)?;
 
-        content.parse::<syn::Token![,]>()?;
-        let key = content.parse::<syn::Ident>()?;
+        input.parse::<syn::Token![,]>()?;
+        let key = input.parse::<syn::Ident>()?;
         if key != "allow_list" {
             return Err(syn::Error::new_spanned(key, "expected `allow_list`"));
         }
-        content.parse::<syn::Token![=]>()?;
+
         let allow_list_content;
-        syn::bracketed!(allow_list_content in content);
+        syn::parenthesized!(allow_list_content in input);
         let idents = syn::punctuated::Punctuated::<syn::Ident, syn::Token![,]>::parse_terminated(
             &allow_list_content,
         )?;
@@ -302,8 +303,8 @@ impl InputPropertySetMonomorphization {
                 ));
             }
         }
-        if !content.is_empty() {
-            return Err(content.error("unexpected tokens in monomorphization"));
+        if !input.is_empty() {
+            return Err(input.error("unexpected tokens in monomorphization"));
         }
 
         Ok(Self { ty, allow_list })
@@ -374,7 +375,7 @@ impl syn::parse::Parse for InputPropsetdef {
 pub struct InputPropertyItem {
     pub simple_name: syn::Ident,
     pub ty: InputContainerType,
-    pub canonical_name: syn::Ident,
+    pub cname: syn::Ident,
     /// The property-level `write` side, if specified.
     pub write: Option<InputWriteSide>,
 }
@@ -388,17 +389,17 @@ impl syn::parse::Parse for InputPropertyItem {
         Ok(InputPropertyItem {
             simple_name,
             ty,
-            canonical_name: attr.canonical_name,
+            cname: attr.cname,
             write: attr.write,
         })
     }
 }
 
-/// The `#[prop([write = …,] @CanonicalName)]` attribute on an
+/// The `#[prop([write = "…",] k…)]` attribute on an
 /// [`InputPropertyItem`].
 pub struct InputPropAttribute {
     pub write: Option<InputWriteSide>,
-    pub canonical_name: syn::Ident,
+    pub cname: syn::Ident,
 }
 
 impl syn::parse::Parse for InputPropAttribute {
@@ -416,7 +417,7 @@ impl syn::parse::Parse for InputPropAttribute {
             return Err(content.error("unexpected tokens in attribute"));
         }
 
-        let write = if inner.peek(syn::Token![@]) {
+        let write = if inner.peek(syn::Token![::]) {
             None
         } else {
             let key = inner.parse::<syn::Ident>()?;
@@ -429,16 +430,13 @@ impl syn::parse::Parse for InputPropAttribute {
             Some(write)
         };
 
-        inner.parse::<syn::Token![@]>()?;
-        let canonical_name = inner.parse::<syn::Ident>()?;
+        inner.parse::<syn::Token![::]>()?;
+        let cname = inner.parse::<syn::Ident>()?;
         if !inner.is_empty() {
             return Err(inner.error("unexpected tokens in `prop` attribute"));
         }
 
-        Ok(InputPropAttribute {
-            write,
-            canonical_name,
-        })
+        Ok(InputPropAttribute { write, cname })
     }
 }
 
@@ -607,15 +605,15 @@ impl Iterator for OpenFXTypeExpressiveIterator {
 /// - `Plugin`: the plugin writes the property.
 #[derive(PartialEq)]
 pub enum InputWriteSide {
-    All(syn::Ident),
-    Host(syn::Ident),
-    Plugin(syn::Ident),
+    All(syn::LitStr),
+    Host(syn::LitStr),
+    Plugin(syn::LitStr),
 }
 
 impl syn::parse::Parse for InputWriteSide {
     fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
-        let side = input.parse::<syn::Ident>()?;
-        match side.to_string().as_str() {
+        let side = input.parse::<syn::LitStr>()?;
+        match side.value().as_str() {
             "all" => Ok(Self::All(side)),
             "host" => Ok(Self::Host(side)),
             "plugin" => Ok(Self::Plugin(side)),
@@ -628,9 +626,9 @@ impl syn::parse::Parse for InputWriteSide {
 }
 
 impl InputWriteSide {
-    pub fn ident(&self) -> &syn::Ident {
+    pub fn lit_str(&self) -> &syn::LitStr {
         match self {
-            Self::All(ident) | Self::Host(ident) | Self::Plugin(ident) => ident,
+            Self::All(lit) | Self::Host(lit) | Self::Plugin(lit) => lit,
         }
     }
 

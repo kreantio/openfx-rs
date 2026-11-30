@@ -27,14 +27,10 @@ pub fn process_property_set(
 
     let mut meta_items: Vec<proc_macro2::TokenStream> = extra_meta_args.to_vec();
 
-    meta_items.push(match set.write {
-        WriteSide::All => quote! { write = all },
-        WriteSide::Host => quote! { write = host },
-        WriteSide::Plugin => quote! { write = plugin },
-    });
+    meta_items.push(write_side_as_attribute_argument(&set.write));
 
     if !set.props_refs.is_empty() {
-        meta_items.push(quote! { refs = #(#refs)+* });
+        meta_items.push(quote! { refs(#(#refs),*) });
     }
 
     let parenthesized_meta_items = if meta_items.is_empty() {
@@ -144,20 +140,16 @@ pub fn add_property_set_item<'a>(
     let mut meta_items: Vec<proc_macro2::TokenStream> = vec![];
 
     if let Some(write) = write {
-        meta_items.push(match write {
-            WriteSide::All => quote! { write = all },
-            WriteSide::Host => quote! { write = host },
-            WriteSide::Plugin => quote! { write = plugin },
-        });
+        meta_items.push(write_side_as_attribute_argument(write));
     }
 
-    let prop_canonical_name_ident = new_ident(prop_names.canonical_name()?);
+    let prop_cname_ident = new_ident(prop_names.cname());
     let prop_snake_name_ident = match prop_names.snake_name()?.as_str() {
         "type" => syn::Ident::new_raw("type", proc_macro2::Span::call_site()),
         prop_snake_name => new_ident(prop_snake_name),
     };
 
-    meta_items.push(quote! { @#prop_canonical_name_ident });
+    meta_items.push(quote! { ::#prop_cname_ident });
 
     let parenthesized_meta_items = if meta_items.is_empty() {
         quote! {}
@@ -200,6 +192,9 @@ impl<'a> PropertyNames<'a> {
         }
     }
 
+    pub fn cname(&self) -> &str {
+        self.cname
+    }
     pub fn canonical_name(&mut self) -> Result<&'a str, Box<dyn std::error::Error>> {
         if self.canonical_name.is_none() {
             let Some(canonical_name) = self.cname.strip_prefix("k") else {
@@ -249,5 +244,13 @@ impl<'a> PropertyNames<'a> {
         }
 
         RE.replace(simple_name, "$1").to_string()
+    }
+}
+
+fn write_side_as_attribute_argument(write: &WriteSide) -> proc_macro2::TokenStream {
+    match write {
+        WriteSide::All => quote! { write = "all" },
+        WriteSide::Host => quote! { write = "host" },
+        WriteSide::Plugin => quote! { write = "plugin" },
     }
 }

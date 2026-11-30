@@ -46,11 +46,6 @@ fn process_make_parameter_structs(
     let mut output_inner = proc_macro2::TokenStream::new();
 
     for (parameter_type_name, entry) in &config.parameters.mapping {
-        // let ty = if let Some(ty) = &entry.r#type {
-        //     quote_type(ty)
-        // } else {
-        //     quote! { None }
-        // };
         let ty = entry.r#type.as_ref().map(quote_type);
         let struct_name = new_ident(format!("Param{parameter_type_name}"));
 
@@ -127,7 +122,10 @@ fn process_parameter_property_sets(
         }
         {
             let ty = if let Some(ty) = &entry.r#type {
-                quote_type(ty)
+                let el_ty = quote_element_type(&ty.element_type);
+                let dim =
+                    syn::LitInt::new(&ty.dimensions.to_string(), proc_macro2::Span::call_site());
+                quote! { #el_ty, dim = #dim }
             } else {
                 tracing::warn!(
                     "Valueless parameter type `{}`'s property set has generic properties: {}",
@@ -142,9 +140,8 @@ fn process_parameter_property_sets(
                 let mut names = PropertyNames::new(cname);
                 m_allow_list_idents.push(new_ident(names.snake_name()?.as_str()));
             }
-            extra_meta_args.push(
-                quote! { monomorphization = { type = #ty, allow_list = [#(#m_allow_list_idents),*] } },
-            )
+            extra_meta_args
+                .push(quote! { monomorphization(type(#ty), allow_list(#(#m_allow_list_idents),*)) })
         }
 
         output_inner.extend(process_property_set(
@@ -206,7 +203,15 @@ fn process_impl_param_set_descriptor(
 }
 
 fn quote_type(ty: &CodegenConfigParameterMappingEntryType) -> proc_macro2::TokenStream {
-    let el_ty = match ty.element_type {
+    let el_ty = quote_element_type(&ty.element_type);
+    let dim = syn::LitInt::new(&ty.dimensions.to_string(), proc_macro2::Span::call_site());
+    quote! { [#el_ty; #dim] }
+}
+
+fn quote_element_type(
+    ty: &openfx_codegen_config::CodegenConfigParameterMappingEntryElementType,
+) -> proc_macro2::TokenStream {
+    match ty {
         openfx_codegen_config::CodegenConfigParameterMappingEntryElementType::Int => quote! { Int },
         openfx_codegen_config::CodegenConfigParameterMappingEntryElementType::Double => {
             quote! { Double }
@@ -220,7 +225,5 @@ fn quote_type(ty: &CodegenConfigParameterMappingEntryType) -> proc_macro2::Token
         openfx_codegen_config::CodegenConfigParameterMappingEntryElementType::Bool => {
             quote! { Bool }
         }
-    };
-    let dim = syn::LitInt::new(&ty.dimensions.to_string(), proc_macro2::Span::call_site());
-    quote! { [#el_ty; #dim] }
+    }
 }
