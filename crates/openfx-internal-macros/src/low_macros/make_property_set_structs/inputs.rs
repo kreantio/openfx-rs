@@ -55,12 +55,12 @@ use crate::{
 ///         // …
 ///     }
 ///     #[propset(
-///         monomorphization = {
-///             type = (Double; 1),
-///             allow_list = [param_default , param_display_max , param_display_min , param_max , param_min]
-///         },
+///         monomorphization(
+///             type(Double, dim = 1),
+///             allow_list(param_default, param_display_max, param_display_min, param_max, param_min)
+///         ),
 ///         write = "plugin",
-///         refs = ParamsAllButGroupPage+ParamsCommon+ParamsDouble+ParamsNumeric+ParamsValue
+///         refs(ParamsAllButGroupPage, ParamsCommon, ParamsDouble, ParamsNumeric, ParamsValue)
 ///     )]
 ///     struct ParamDoublePropertySet {
 ///         // …
@@ -107,20 +107,20 @@ impl syn::parse::Parse for Input {
     }
 }
 
-/// A `#[propset([monomorphization = { … }, ]write = "…"[, refs = …])] struct … { … }` item.
+/// A `#[propset([monomorphization(…), ]write = "…"[, refs(…)])] struct … { … }` item.
 pub struct InputPropertySet {
     pub name: syn::Ident,
     pub monomorphization: Option<InputPropertySetMonomorphization>,
     /// The default `write` side for properties which do not specify one.
     pub write: InputWriteSide,
     /// The `refs = …` propsetdef names, in order.
-    pub refs: syn::punctuated::Punctuated<syn::Ident, syn::Token![+]>,
+    pub refs: syn::punctuated::Punctuated<syn::Ident, syn::Token![,]>,
     pub items: syn::punctuated::Punctuated<InputPropertyItem, syn::Token![,]>,
 }
 
 impl syn::parse::Parse for InputPropertySet {
     fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
-        // `#[propset([monomorphization = { … }, ]write = "…"[, refs = A+B+…])]`
+        // `#[propset([monomorphization(…), ]write = "…"[, refs(A, B, …)])]`
         input.parse::<syn::Token![#]>()?;
         let content;
         syn::bracketed!(content in input);
@@ -136,8 +136,10 @@ impl syn::parse::Parse for InputPropertySet {
 
         let mut key = inner.parse::<syn::Ident>()?;
         let monomorphization = if key == "monomorphization" {
-            inner.parse::<syn::Token![=]>()?;
-            let monomorphization = InputPropertySetMonomorphization::parse(&inner)?;
+            let monomorphization_content;
+            syn::parenthesized!(monomorphization_content in inner);
+            let monomorphization =
+                InputPropertySetMonomorphization::parse(&monomorphization_content)?;
             inner.parse::<syn::Token![,]>()?;
             key = inner.parse::<syn::Ident>()?;
             Some(monomorphization)
@@ -158,8 +160,9 @@ impl syn::parse::Parse for InputPropertySet {
             if key != "refs" {
                 return Err(syn::Error::new_spanned(key, "expected `refs`"));
             }
-            inner.parse::<syn::Token![=]>()?;
-            syn::punctuated::Punctuated::parse_separated_nonempty(&inner)?
+            let refs_content;
+            syn::parenthesized!(refs_content in inner);
+            syn::punctuated::Punctuated::parse_separated_nonempty(&refs_content)?
         };
         if !inner.is_empty() {
             return Err(inner.error("unexpected tokens in `propset` attribute"));
@@ -270,25 +273,23 @@ pub struct InputPropertySetMonomorphization {
 
 impl InputPropertySetMonomorphization {
     fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
-        let content;
-        syn::braced!(content in input);
-
-        let key = content.call(syn::Ident::parse_any)?;
+        let key = input.call(syn::Ident::parse_any)?;
         if key != "type" {
             return Err(syn::Error::new_spanned(key, "expected `type`"));
         }
-        content.parse::<syn::Token![=]>()?;
 
-        let ty = ParameterType::parse_option(&content)?;
+        let type_content;
+        syn::parenthesized!(type_content in input);
+        let ty = ParameterType::parse_option_alternative_style(&type_content)?;
 
-        content.parse::<syn::Token![,]>()?;
-        let key = content.parse::<syn::Ident>()?;
+        input.parse::<syn::Token![,]>()?;
+        let key = input.parse::<syn::Ident>()?;
         if key != "allow_list" {
             return Err(syn::Error::new_spanned(key, "expected `allow_list`"));
         }
-        content.parse::<syn::Token![=]>()?;
+
         let allow_list_content;
-        syn::bracketed!(allow_list_content in content);
+        syn::parenthesized!(allow_list_content in input);
         let idents = syn::punctuated::Punctuated::<syn::Ident, syn::Token![,]>::parse_terminated(
             &allow_list_content,
         )?;
@@ -302,8 +303,8 @@ impl InputPropertySetMonomorphization {
                 ));
             }
         }
-        if !content.is_empty() {
-            return Err(content.error("unexpected tokens in monomorphization"));
+        if !input.is_empty() {
+            return Err(input.error("unexpected tokens in monomorphization"));
         }
 
         Ok(Self { ty, allow_list })

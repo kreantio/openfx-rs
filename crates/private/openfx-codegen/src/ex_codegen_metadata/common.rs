@@ -30,7 +30,7 @@ pub fn process_property_set(
     meta_items.push(write_side_as_attribute_argument(&set.write));
 
     if !set.props_refs.is_empty() {
-        meta_items.push(quote! { refs = #(#refs)+* });
+        meta_items.push(quote! { refs(#(#refs),*) });
     }
 
     let parenthesized_meta_items = if meta_items.is_empty() {

@@ -37,23 +37,58 @@ mod __ {
 }
 #[openfx_internal_macros::low_make_property_set_structs]
 mod __ {
-    # [propset (monomorphization = { type = [Bool ; 1] , allow_list = [param_default] } , write = "plugin" , refs = ParamsAllButGroupPage + ParamsCommon + ParamsValue)]
+    #[propset(
+        monomorphization(type(Bool, dim = 1), allow_list(param_default)),
+        write = "plugin",
+        refs(ParamsAllButGroupPage, ParamsCommon, ParamsValue)
+    )]
     struct ParamBooleanPropertySet {}
-    # [propset (monomorphization = { type = [Pointer ; 1] , allow_list = [param_default] } , write = "plugin" , refs = ParamsAllButGroupPage + ParamsCommon + ParamsValue)]
+    #[propset(
+        monomorphization(type(Pointer, dim = 1), allow_list(param_default)),
+        write = "plugin",
+        refs(ParamsAllButGroupPage, ParamsCommon, ParamsValue)
+    )]
     struct ParamBytesPropertySet {}
-    # [propset (monomorphization = { type = [Int ; 1] , allow_list = [param_default] } , write = "plugin" , refs = ParamsAllButGroupPage + ParamsCommon + ParamsValue)]
+    #[propset(
+        monomorphization(type(Int, dim = 1), allow_list(param_default)),
+        write = "plugin",
+        refs(ParamsAllButGroupPage, ParamsCommon, ParamsValue)
+    )]
     struct ParamChoicePropertySet {
         #[prop(::kOfxParamPropChoiceOption)]
         param_choice_option: [String],
         #[prop(::kOfxParamPropChoiceOrder)]
         param_choice_order: [Int],
     }
-    # [propset (monomorphization = { type = [String ; 1] , allow_list = [param_default] } , write = "plugin" , refs = ParamsAllButGroupPage + ParamsCommon + ParamsValue)]
+    #[propset(
+        monomorphization(type(String, dim = 1), allow_list(param_default)),
+        write = "plugin",
+        refs(ParamsAllButGroupPage, ParamsCommon, ParamsValue)
+    )]
     struct ParamCustomPropertySet {
         #[prop(::kOfxParamPropCustomInterpCallbackV1)]
         param_custom_interp_callback_v1: Pointer,
     }
-    # [propset (monomorphization = { type = [Double ; 1] , allow_list = [param_default , param_display_max , param_display_min , param_max , param_min] } , write = "plugin" , refs = ParamsAllButGroupPage + ParamsCommon + ParamsDouble + ParamsNumeric + ParamsValue)]
+    #[propset(
+        monomorphization(
+            type(Double, dim = 1),
+            allow_list(
+                param_default,
+                param_display_max,
+                param_display_min,
+                param_max,
+                param_min
+            )
+        ),
+        write = "plugin",
+        refs(
+            ParamsAllButGroupPage,
+            ParamsCommon,
+            ParamsDouble,
+            ParamsNumeric,
+            ParamsValue
+        )
+    )]
     struct ParamDoublePropertySet {
         #[prop(::kOfxParamPropDefaultCoordinateSystem)]
         param_default_coordinate_system: ty_enum!(ParamPropDefaultCoordinateSystem),
@@ -62,7 +97,26 @@ mod __ {
         #[prop(::kOfxParamPropShowTimeMarker)]
         param_show_time_marker: Bool,
     }
-    # [propset (monomorphization = { type = [Double ; 2] , allow_list = [param_default , param_display_max , param_display_min , param_max , param_min] } , write = "plugin" , refs = ParamsAllButGroupPage + ParamsCommon + ParamsDouble + ParamsNumeric + ParamsValue)]
+    #[propset(
+        monomorphization(
+            type(Double, dim = 2),
+            allow_list(
+                param_default,
+                param_display_max,
+                param_display_min,
+                param_max,
+                param_min
+            )
+        ),
+        write = "plugin",
+        refs(
+            ParamsAllButGroupPage,
+            ParamsCommon,
+            ParamsDouble,
+            ParamsNumeric,
+            ParamsValue
+        )
+    )]
     struct ParamDouble2DPropertySet {
         #[prop(::kOfxParamPropDefaultCoordinateSystem)]
         param_default_coordinate_system: ty_enum!(ParamPropDefaultCoordinateSystem),
@@ -71,7 +125,26 @@ mod __ {
         #[prop(::kOfxParamPropDoubleType)]
         param_double_type: ty_enum!(ParamPropDoubleType),
     }
-    # [propset (monomorphization = { type = [Double ; 3] , allow_list = [param_default , param_display_max , param_display_min , param_max , param_min] } , write = "plugin" , refs = ParamsAllButGroupPage + ParamsCommon + ParamsDouble + ParamsNumeric + ParamsValue)]
+    #[propset(
+        monomorphization(
+            type(Double, dim = 3),
+            allow_list(
+                param_default,
+                param_display_max,
+                param_display_min,
+                param_max,
+                param_min
+            )
+        ),
+        write = "plugin",
+        refs(
+            ParamsAllButGroupPage,
+            ParamsCommon,
+            ParamsDouble,
+            ParamsNumeric,
+            ParamsValue
+        )
+    )]
     struct ParamDouble3DPropertySet {
         #[prop(::kOfxParamPropDefaultCoordinateSystem)]
         param_default_coordinate_system: ty_enum!(ParamPropDefaultCoordinateSystem),
@@ -80,48 +153,133 @@ mod __ {
         #[prop(::kOfxParamPropDoubleType)]
         param_double_type: ty_enum!(ParamPropDoubleType),
     }
-    # [propset (monomorphization = { type = None , allow_list = [] } , write = "plugin" , refs = ParamsCommon)]
+    #[propset(
+        monomorphization(type(None), allow_list()),
+        write = "plugin",
+        refs(ParamsCommon)
+    )]
     struct ParamGroupPropertySet {
         #[prop(::kOfxParamPropGroupOpen)]
         param_group_open: Bool,
     }
-    # [propset (monomorphization = { type = [Int ; 1] , allow_list = [param_default , param_display_max , param_display_min , param_max , param_min] } , write = "plugin" , refs = ParamsAllButGroupPage + ParamsCommon + ParamsNumeric + ParamsValue)]
+    #[propset(
+        monomorphization(
+            type(Int, dim = 1),
+            allow_list(
+                param_default,
+                param_display_max,
+                param_display_min,
+                param_max,
+                param_min
+            )
+        ),
+        write = "plugin",
+        refs(ParamsAllButGroupPage, ParamsCommon, ParamsNumeric, ParamsValue)
+    )]
     struct ParamIntegerPropertySet {}
-    # [propset (monomorphization = { type = [Int ; 2] , allow_list = [param_default , param_display_max , param_display_min , param_max , param_min] } , write = "plugin" , refs = ParamsAllButGroupPage + ParamsCommon + ParamsNumeric + ParamsValue)]
+    #[propset(
+        monomorphization(
+            type(Int, dim = 2),
+            allow_list(
+                param_default,
+                param_display_max,
+                param_display_min,
+                param_max,
+                param_min
+            )
+        ),
+        write = "plugin",
+        refs(ParamsAllButGroupPage, ParamsCommon, ParamsNumeric, ParamsValue)
+    )]
     struct ParamInteger2DPropertySet {
         #[prop(::kOfxParamPropDimensionLabel)]
         param_dimension_label: [String],
     }
-    # [propset (monomorphization = { type = [Int ; 3] , allow_list = [param_default , param_display_max , param_display_min , param_max , param_min] } , write = "plugin" , refs = ParamsAllButGroupPage + ParamsCommon + ParamsNumeric + ParamsValue)]
+    #[propset(
+        monomorphization(
+            type(Int, dim = 3),
+            allow_list(
+                param_default,
+                param_display_max,
+                param_display_min,
+                param_max,
+                param_min
+            )
+        ),
+        write = "plugin",
+        refs(ParamsAllButGroupPage, ParamsCommon, ParamsNumeric, ParamsValue)
+    )]
     struct ParamInteger3DPropertySet {
         #[prop(::kOfxParamPropDimensionLabel)]
         param_dimension_label: [String],
     }
-    # [propset (monomorphization = { type = None , allow_list = [] } , write = "plugin" , refs = ParamsCommon)]
+    #[propset(
+        monomorphization(type(None), allow_list()),
+        write = "plugin",
+        refs(ParamsCommon)
+    )]
     struct ParamPagePropertySet {
         #[prop(::kOfxParamPropPageChild)]
         param_page_child: [String],
     }
-    # [propset (monomorphization = { type = None , allow_list = [] } , write = "plugin" , refs = ParamsAllButGroupPage + ParamsCommon)]
+    #[propset(
+        monomorphization(type(None), allow_list()),
+        write = "plugin",
+        refs(ParamsAllButGroupPage, ParamsCommon)
+    )]
     struct ParamPushButtonPropertySet {}
-    # [propset (monomorphization = { type = [Double ; 3] , allow_list = [param_default , param_display_max , param_display_min , param_max , param_min] } , write = "plugin" , refs = ParamsAllButGroupPage + ParamsCommon + ParamsNumeric + ParamsValue)]
+    #[propset(
+        monomorphization(
+            type(Double, dim = 3),
+            allow_list(
+                param_default,
+                param_display_max,
+                param_display_min,
+                param_max,
+                param_min
+            )
+        ),
+        write = "plugin",
+        refs(ParamsAllButGroupPage, ParamsCommon, ParamsNumeric, ParamsValue)
+    )]
     struct ParamRGBPropertySet {
         #[prop(::kOfxParamPropColourManagement)]
         param_colour_management: ty_enum!(ParamPropColourManagement),
     }
-    # [propset (monomorphization = { type = [Double ; 4] , allow_list = [param_default , param_display_max , param_display_min , param_max , param_min] } , write = "plugin" , refs = ParamsAllButGroupPage + ParamsCommon + ParamsNumeric + ParamsValue)]
+    #[propset(
+        monomorphization(
+            type(Double, dim = 4),
+            allow_list(
+                param_default,
+                param_display_max,
+                param_display_min,
+                param_max,
+                param_min
+            )
+        ),
+        write = "plugin",
+        refs(ParamsAllButGroupPage, ParamsCommon, ParamsNumeric, ParamsValue)
+    )]
     struct ParamRGBAPropertySet {
         #[prop(::kOfxParamPropColourManagement)]
         param_colour_management: ty_enum!(ParamPropColourManagement),
     }
-    # [propset (monomorphization = { type = [String ; 1] , allow_list = [param_default] } , write = "plugin" , refs = ParamsAllButGroupPage + ParamsCommon + ParamsValue)]
+    #[propset(
+        monomorphization(type(String, dim = 1), allow_list(param_default)),
+        write = "plugin",
+        refs(ParamsAllButGroupPage, ParamsCommon, ParamsValue)
+    )]
     struct ParamStrChoicePropertySet {
         #[prop(::kOfxParamPropChoiceEnum)]
         param_choice_enum: [String],
         #[prop(::kOfxParamPropChoiceOption)]
         param_choice_option: [String],
     }
-    # [propset (monomorphization = { type = [String ; 1] , allow_list = [param_default] } , write = "plugin" , refs = ParamsAllButGroupPage + ParamsCommon + ParamsValue)]
+    #[propset(
+        monomorphization(type(String, dim = 1), allow_list(param_default)),
+        write = "plugin",
+        refs(ParamsAllButGroupPage, ParamsCommon, ParamsValue)
+    )]
     struct ParamStringPropertySet {
         #[prop(::kOfxParamPropStringFilePathExists)]
         param_string_file_path_exists: Bool,

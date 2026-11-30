@@ -150,20 +150,7 @@ impl syn::parse::Parse for ParameterType {
     fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
         let type_content;
         syn::bracketed!(type_content in input);
-        let element_type = type_content.parse::<syn::Ident>()?;
-        let element_type = match element_type.to_string().as_str() {
-            "Int" => ParameterElementType::Int(element_type.clone()),
-            "Double" => ParameterElementType::Double(element_type.clone()),
-            "String" => ParameterElementType::String(element_type.clone()),
-            "Pointer" => ParameterElementType::Pointer(element_type.clone()),
-            "Bool" => ParameterElementType::Bool(element_type.clone()),
-            _ => {
-                return Err(syn::Error::new_spanned(
-                    element_type,
-                    "expected `Int`, `Double`, `String`, `Pointer` or `Bool`",
-                ));
-            }
-        };
+        let element_type = Self::parse_element_type(&type_content)?;
         type_content.parse::<syn::Token![;]>()?;
         let dimensions = type_content.parse::<syn::LitInt>()?.base10_parse()?;
         if !type_content.is_empty() {
@@ -177,19 +164,54 @@ impl syn::parse::Parse for ParameterType {
 }
 
 impl ParameterType {
-    pub fn parse_option(input: syn::parse::ParseStream) -> syn::Result<Option<Self>> {
-        if input.peek(syn::token::Bracket) {
-            Ok(Some(input.parse()?))
+    pub fn parse_option_alternative_style(
+        input: syn::parse::ParseStream,
+    ) -> syn::Result<Option<Self>> {
+        mod kw {
+            syn::custom_keyword!(None);
+        }
+
+        if input.peek(kw::None) {
+            let _ = input.parse::<kw::None>()?;
+            Ok(None)
         } else {
-            let none = input.parse::<syn::Ident>()?;
-            if none != "None" {
+            Ok(Some(Self::parse_alternative_style(input)?))
+        }
+    }
+
+    pub fn parse_alternative_style(input: syn::parse::ParseStream) -> syn::Result<Self> {
+        let element_type = Self::parse_element_type(input)?;
+        input.parse::<syn::Token![,]>()?;
+        let dim_ident: syn::Ident = input.parse()?;
+        if dim_ident != "dim" {
+            return Err(syn::Error::new_spanned(dim_ident, "expected `dim`"));
+        }
+        let _: syn::Token![=] = input.parse()?;
+        let dimensions = input.parse::<syn::LitInt>()?.base10_parse()?;
+        if !input.is_empty() {
+            return Err(input.error("unexpected tokens in monomorphization type"));
+        }
+        Ok(ParameterType {
+            element_type,
+            dimensions,
+        })
+    }
+
+    fn parse_element_type(input: syn::parse::ParseStream) -> syn::Result<ParameterElementType> {
+        let element_type = input.parse::<syn::Ident>()?;
+        Ok(match element_type.to_string().as_str() {
+            "Int" => ParameterElementType::Int(element_type.clone()),
+            "Double" => ParameterElementType::Double(element_type.clone()),
+            "String" => ParameterElementType::String(element_type.clone()),
+            "Pointer" => ParameterElementType::Pointer(element_type.clone()),
+            "Bool" => ParameterElementType::Bool(element_type.clone()),
+            _ => {
                 return Err(syn::Error::new_spanned(
-                    none,
-                    "expected `[<type>; <dimensions>]` or `None`",
+                    element_type,
+                    "expected `Int`, `Double`, `String`, `Pointer` or `Bool`",
                 ));
             }
-            Ok(None)
-        }
+        })
     }
 }
 
