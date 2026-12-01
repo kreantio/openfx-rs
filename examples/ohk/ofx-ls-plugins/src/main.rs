@@ -76,16 +76,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let args = Args::parse();
 
-    let is_path_to_file = std::fs::metadata(&args.path)?.is_file();
+    let canonicalized_path = args.path.canonicalize()?;
+    let is_path_to_file = std::fs::metadata(&canonicalized_path)?.is_file();
 
     let mode = match args.mode {
         ModeEx::Auto => match () {
-            _ if is_path_to_file && args.path.extension().is_some_and(|ext| ext == "ofx") => {
+            _ if is_path_to_file
+                && canonicalized_path
+                    .extension()
+                    .is_some_and(|ext| ext == "ofx") =>
+            {
                 Mode::Binary
             }
             _ if !is_path_to_file
-                && args
-                    .path
+                && canonicalized_path
                     .file_name()
                     .and_then(|name| name.to_str())
                     .is_some_and(|name| name.ends_with(".ofx.bundle")) =>
@@ -94,9 +98,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             _ if !is_path_to_file => Mode::FlatFolder,
             _ => {
-                return Err(
-                    format!("Failed to auto-detect mode for: {}", args.path.display()).into(),
-                );
+                return Err(format!(
+                    "Failed to auto-detect mode for: {}",
+                    canonicalized_path.display()
+                )
+                .into());
             }
         },
         ModeEx::Mode(mode) => mode,
@@ -106,26 +112,30 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     match mode {
         Mode::FlatFolder => {
-            for entry in std::fs::read_dir(&args.path)? {
+            for entry in std::fs::read_dir(&canonicalized_path)? {
                 let entry = entry?;
-                let path = entry.path();
-                if !std::fs::metadata(&path)?.is_file()
-                    && path
+                let entry_path = entry.path().canonicalize()?;
+                if !std::fs::metadata(&entry_path)?.is_file()
+                    && entry_path
                         .file_name()
                         .and_then(|name| name.to_str())
                         .is_some_and(|name| name.ends_with(".ofx.bundle"))
                 {
-                    bundles.push((path.clone(), unsafe { PluginBundle::load(&path) }));
+                    bundles.push((entry_path.clone(), unsafe {
+                        PluginBundle::load(&entry_path)
+                    }));
                 }
             }
         }
         Mode::Bundle => {
-            bundles.push((args.path.clone(), unsafe { PluginBundle::load(&args.path) }));
+            bundles.push((canonicalized_path.clone(), unsafe {
+                PluginBundle::load(&canonicalized_path)
+            }));
         }
         Mode::Binary => {
             bundles.push((
-                args.path.clone(),
-                unsafe { PluginBundle::load_only_with_binary(&args.path) }
+                canonicalized_path.clone(),
+                unsafe { PluginBundle::load_only_with_binary(&canonicalized_path) }
                     .map_err(|err| PluginBundleConstructionError::Libloading { source: err }),
             ));
         }
