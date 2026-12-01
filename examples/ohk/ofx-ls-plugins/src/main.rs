@@ -1,9 +1,4 @@
-use std::{
-    fmt::Display,
-    io,
-    path::{Path, PathBuf},
-    str::FromStr,
-};
+use std::{fmt::Display, path::PathBuf, str::FromStr};
 
 use clap::Parser as _;
 use ohk::bundles::{PluginBundle, PluginBundleConstructionError};
@@ -81,7 +76,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let args = Args::parse();
 
-    let is_path_to_file = is_file_recursive(&args.path)?;
+    let is_path_to_file = std::fs::metadata(&args.path)?.is_file();
 
     let mode = match args.mode {
         ModeEx::Auto => match () {
@@ -114,8 +109,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             for entry in std::fs::read_dir(&args.path)? {
                 let entry = entry?;
                 let path = entry.path();
-                let is_path_to_file = is_file_recursive(&path)?;
-                if !is_path_to_file
+                if !std::fs::metadata(&path)?.is_file()
                     && path
                         .file_name()
                         .and_then(|name| name.to_str())
@@ -174,11 +168,4 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     Ok(())
-}
-
-fn is_file_recursive(path: &Path) -> io::Result<bool> {
-    if path.is_symlink() {
-        return is_file_recursive(&path.read_link()?);
-    }
-    Ok(path.is_file())
 }
