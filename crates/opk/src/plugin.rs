@@ -9,7 +9,6 @@ use std::{
 use openfx::{low::StatusError, low_plugin::actions::image_effect::ImageEffectAction};
 
 use crate::{
-    __TRACING_DISPATCH,
     actions::{
         self, CommonActionError, CommonActionOutput, CommonActionResult,
         image_effect::BaseActionSurroundings,
@@ -19,6 +18,9 @@ use crate::{
         PluginInstance, PluginInstanceCreator, PluginInstanceDestroyer, PluginInstanceRetriever,
     },
 };
+
+#[cfg(feature = "tracing")]
+use crate::__TRACING_DISPATCH;
 
 pub struct PluginManager<T: Plugin> {
     _plugin: PhantomData<T>,
@@ -42,23 +44,37 @@ impl<T: Plugin> Default for PluginManager<T> {
 
 impl<T: Plugin> PluginManager<T> {
     pub fn __set_host(&self, host: openfx::low_plugin::Host) {
-        match __TRACING_DISPATCH.get() {
-            Some(dispatch) => {
-                let _guard = tracing::dispatcher::set_default(dispatch);
-                self.set_host(host);
+        cfg_select! {
+            feature = "tracing" => {
+                match __TRACING_DISPATCH.get() {
+                    Some(dispatch) => {
+                        let _guard = tracing::dispatcher::set_default(dispatch);
+                        self.set_host(host);
+                    }
+                    None => {
+                        self.set_host(host);
+                    }
+                }
             }
-            None => {
+            _ => {
                 self.set_host(host);
             }
         }
     }
     pub fn __main_entry(&self, action: ImageEffectAction) -> openfx::low::OutboundResult {
-        match __TRACING_DISPATCH.get() {
-            Some(dispatch) => {
-                let _guard = tracing::dispatcher::set_default(dispatch);
+        cfg_select! {
+            feature = "tracing" => {
+                match __TRACING_DISPATCH.get() {
+                    Some(dispatch) => {
+                        let _guard = tracing::dispatcher::set_default(dispatch);
+                        self.main_entry(action)
+                    }
+                    None => self.main_entry(action),
+                }
+            }
+            _ => {
                 self.main_entry(action)
             }
-            None => self.main_entry(action),
         }
     }
 
