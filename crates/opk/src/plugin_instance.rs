@@ -10,6 +10,11 @@ use crate::{
 };
 
 pub trait PluginInstance: Send + Sync + Sized {
+    const _CHECK_NON_ZST: () = assert!(
+        std::mem::size_of::<Self>() > 0,
+        "A plugin instance type must not be zero-sized. Consider adding an `_dummy: u8` field."
+    );
+
     fn handle_destroy_instance(
         self,
         #[allow(unused_variables)] s: &actions::image_effect::ActionDestroyInstanceSurroundings,
