@@ -45,17 +45,15 @@ impl<T: Plugin> Default for PluginManager<T> {
 impl<T: Plugin> PluginManager<T> {
     pub fn __set_host(&self, host: openfx::low_plugin::Host) {
         cfg_select! {
-            feature = "tracing" => {
-                match __TRACING_DISPATCH.get() {
-                    Some(dispatch) => {
-                        let _guard = tracing::dispatcher::set_default(dispatch);
-                        self.set_host(host);
-                    }
-                    None => {
-                        self.set_host(host);
-                    }
+            feature = "tracing" => match __TRACING_DISPATCH.get() {
+                Some(dispatch) => {
+                    let _guard = tracing::dispatcher::set_default(dispatch);
+                    self.set_host(host);
                 }
-            }
+                None => {
+                    self.set_host(host);
+                }
+            },
             _ => {
                 self.set_host(host);
             }
@@ -63,18 +61,14 @@ impl<T: Plugin> PluginManager<T> {
     }
     pub fn __main_entry(&self, action: ImageEffectAction) -> openfx::low::OutboundResult {
         cfg_select! {
-            feature = "tracing" => {
-                match __TRACING_DISPATCH.get() {
-                    Some(dispatch) => {
-                        let _guard = tracing::dispatcher::set_default(dispatch);
-                        self.main_entry(action)
-                    }
-                    None => self.main_entry(action),
+            feature = "tracing" => match __TRACING_DISPATCH.get() {
+                Some(dispatch) => {
+                    let _guard = tracing::dispatcher::set_default(dispatch);
+                    self.main_entry(action)
                 }
-            }
-            _ => {
-                self.main_entry(action)
-            }
+                None => self.main_entry(action),
+            },
+            _ => self.main_entry(action),
         }
     }
 
