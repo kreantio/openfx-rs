@@ -89,6 +89,14 @@ impl HostInner {
 ///
 /// Because the host's lifetime is tied to the loaded plugin binary, code
 /// outside this crate can only hold references to it to guarantee safety.
+///
+/// ## Safety
+///
+/// We assume that the [`openfx::sys::core::OfxHost`] it holds is a valid OpenFX
+/// host struct that conforms to the OpenFX API and works correctly. Functions
+/// and methods around it and around objects directly or indirectly retrieved
+/// from it in this crate on this rely on this assumption, and are therefore not
+/// marked as unsafe on the grounds of the host's own correctness.
 pub struct Host(Arc<HostInner>);
 
 impl Host {
