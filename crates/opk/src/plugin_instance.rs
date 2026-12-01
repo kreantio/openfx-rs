@@ -99,8 +99,12 @@ impl<'a, Instance: PluginInstance> PluginInstanceCreator<'a, Instance> {
             whatever!("How can `Box::into_raw` return null?");
         };
 
-        ok_or_status(unsafe { props.set_instance_data(s_prop, Some(instance_raw)) })
-            .map_err(|s| PluginInstanceHelperError::HostStatusNonOk { status: s })?;
+        if let Err(status) =
+            ok_or_status(unsafe { props.set_instance_data(s_prop, Some(instance_raw)) })
+        {
+            drop(unsafe { Box::from_raw(instance_raw.as_ptr() as *mut Instance) });
+            return Err(PluginInstanceHelperError::HostStatusNonOk { status });
+        }
 
         self.tracker.insert(instance_raw);
 
