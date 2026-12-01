@@ -8,5 +8,3 @@ pub mod make_property_enums;
 pub mod make_property_enums_from_c;
 pub mod make_property_set_structs;
 pub mod make_suite_struct;
-
-mod utils;

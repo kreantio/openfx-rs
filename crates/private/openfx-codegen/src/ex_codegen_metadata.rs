@@ -7,7 +7,7 @@ use std::{
 use convert_case::Casing;
 use quote::quote;
 
-use openfx_codegen_config::CodegenConfig;
+use openfx_codegen_config::openfx_codegen_config::CodegenConfig;
 use openfx_datagen::metadata_extracting::{ActiondefMetadataEntry, PropdefType, StringEnumVariant};
 
 use crate::{

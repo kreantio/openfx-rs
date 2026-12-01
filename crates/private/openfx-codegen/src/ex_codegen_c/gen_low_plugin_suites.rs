@@ -5,7 +5,7 @@ use std::{
 
 use quote::quote;
 
-use openfx_codegen_config::CodegenConfig;
+use openfx_codegen_config::openfx_codegen_config::CodegenConfig;
 
 use crate::utils::{new_ident, to_snake_case};
 

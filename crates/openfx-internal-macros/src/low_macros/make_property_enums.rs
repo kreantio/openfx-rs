@@ -1,7 +1,7 @@
 use proc_macro::TokenStream;
 use quote::quote;
 
-use crate::low_macros::utils;
+use crate::shared::utils;
 
 pub fn make_property_enums(attr: TokenStream, item: TokenStream) -> TokenStream {
     if let Err(error) = utils::err_if_attribute_is_not_empty(attr) {

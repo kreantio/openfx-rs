@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use clap::Parser;
 
-use openfx_codegen_config::CodegenConfig;
+use openfx_codegen_config::openfx_codegen_config::CodegenConfig;
 
 #[derive(Parser, Debug)]
 struct Args {

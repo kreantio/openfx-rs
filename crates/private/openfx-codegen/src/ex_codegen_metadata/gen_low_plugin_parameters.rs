@@ -5,7 +5,10 @@ use std::{
 
 use quote::quote;
 
-use openfx_codegen_config::{CodegenConfig, CodegenConfigParameterMappingEntryType};
+use openfx_codegen_config::openfx_codegen_config::{
+    CodegenConfig, CodegenConfigParameterMappingEntryElementType,
+    CodegenConfigParameterMappingEntryType,
+};
 
 use crate::{
     ex_codegen_metadata::common::{
@@ -209,20 +212,20 @@ fn quote_type(ty: &CodegenConfigParameterMappingEntryType) -> proc_macro2::Token
 }
 
 fn quote_element_type(
-    ty: &openfx_codegen_config::CodegenConfigParameterMappingEntryElementType,
+    ty: &CodegenConfigParameterMappingEntryElementType,
 ) -> proc_macro2::TokenStream {
     match ty {
-        openfx_codegen_config::CodegenConfigParameterMappingEntryElementType::Int => quote! { Int },
-        openfx_codegen_config::CodegenConfigParameterMappingEntryElementType::Double => {
+        CodegenConfigParameterMappingEntryElementType::Int => quote! { Int },
+        CodegenConfigParameterMappingEntryElementType::Double => {
             quote! { Double }
         }
-        openfx_codegen_config::CodegenConfigParameterMappingEntryElementType::String => {
+        CodegenConfigParameterMappingEntryElementType::String => {
             quote! { String }
         }
-        openfx_codegen_config::CodegenConfigParameterMappingEntryElementType::Pointer => {
+        CodegenConfigParameterMappingEntryElementType::Pointer => {
             quote! { Pointer }
         }
-        openfx_codegen_config::CodegenConfigParameterMappingEntryElementType::Bool => {
+        CodegenConfigParameterMappingEntryElementType::Bool => {
             quote! { Bool }
         }
     }

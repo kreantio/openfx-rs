@@ -35,11 +35,18 @@ jobs:
       - name: Rustfmt
         run: cargo +nightly-2026-11-17 fmt --all -- --config-path rustfmt-ci.toml --check
 
-      - run: cargo +nightly-2026-11-17 clippy --locked --all-features --all-targets
+      - name: "clippy: all features"
+        run: cargo +nightly-2026-11-17 clippy --locked --all-features --all-targets
 
       - run: cargo +nightly-2026-11-17 doc --lib --no-deps --all-features
 
-      - name: clippy release
+      - name: "opk: clippy: no default features"
+        run: cargo +nightly-2026-11-17 clippy -p opk --locked --no-default-features --all-targets
+
+      - name: "ohk: clippy: no default features"
+        run: cargo +nightly-2026-11-17 clippy -p ohk --locked --no-default-features --all-targets
+
+      - name: "clippy: release + all features"
         run: cargo +nightly-2026-11-17 clippy --all-targets --all-features --release -- -D warnings
 
   # ---------------------------------------------------------------------------

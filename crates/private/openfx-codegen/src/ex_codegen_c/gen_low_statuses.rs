@@ -2,7 +2,7 @@ use std::{collections::HashSet, path::Path};
 
 use quote::quote;
 
-use openfx_codegen_config::CodegenConfig;
+use openfx_codegen_config::openfx_codegen_config::CodegenConfig;
 
 use crate::utils::new_ident;
 

@@ -1,7 +1,7 @@
 use proc_macro::TokenStream;
 use quote::quote;
 
-use crate::low_macros::utils::{self, make_doc_see_sys};
+use crate::shared::utils;
 
 pub fn impl_param_set_descriptor(attr: TokenStream, item: TokenStream) -> TokenStream {
     if let Err(error) = utils::err_if_attribute_is_not_empty(attr) {
@@ -20,8 +20,10 @@ pub fn impl_param_set_descriptor(attr: TokenStream, item: TokenStream) -> TokenS
                 fn_name,
                 prop_set_ty,
             }) => {
-                let doc_see_sys =
-                    make_doc_see_sys(&["OfxParameterSuiteV1::paramDefine", &type_key.to_string()]);
+                let doc_see_sys = utils::make_doc_see_sys(&[
+                    "OfxParameterSuiteV1::paramDefine",
+                    &type_key.to_string(),
+                ]);
                 let fn_name_no_output =
                     syn::Ident::new(&format!("{}_no_output", fn_name), fn_name.span());
                 output_inner.extend(quote! {

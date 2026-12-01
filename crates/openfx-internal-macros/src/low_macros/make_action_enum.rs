@@ -1,7 +1,7 @@
 use proc_macro::TokenStream;
 use quote::{quote, quote_spanned};
 
-use crate::low_macros::utils::{self, make_doc_see_sys};
+use crate::shared::utils;
 
 pub fn make_action_enum(attr: TokenStream, item: TokenStream) -> TokenStream {
     if let Err(error) = utils::err_if_attribute_is_not_empty(attr) {
@@ -95,7 +95,7 @@ fn make_variant(output: &mut proc_macro2::TokenStream, enum_name: &str, var: &In
         quote! { sys_out_args: crate::sys::core::OfxPropertySetHandle }
     };
 
-    let doc_see_sys = make_doc_see_sys(&[&cname]);
+    let doc_see_sys = utils::make_doc_see_sys(&[&cname]);
 
     output.extend(quote! {
         #doc_see_sys

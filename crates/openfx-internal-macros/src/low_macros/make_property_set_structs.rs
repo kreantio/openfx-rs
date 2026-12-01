@@ -3,9 +3,9 @@ use std::collections::HashMap;
 use proc_macro::TokenStream;
 use quote::{quote, quote_spanned};
 
-use crate::{
-    common::{ParameterElementType, SimpleType},
-    low_macros::utils::{self, make_doc_see_sys},
+use crate::shared::{
+    common_types::{ParameterElementType, SimpleType},
+    utils,
 };
 
 mod inputs;
@@ -119,7 +119,7 @@ fn make_property_setter(
 ) {
     let el_type = ty.element_type();
 
-    let doc_see_sys = make_doc_see_sys(&[&cname.to_string()]);
+    let doc_see_sys = utils::make_doc_see_sys(&[&cname.to_string()]);
     let doc = quote! {
             #doc_see_sys
             ///
@@ -207,7 +207,7 @@ fn make_property_getter_for_regular(
 ) {
     let el_type = ty.element_type();
 
-    let doc_see_sys = make_doc_see_sys(&[&cname.to_string()]);
+    let doc_see_sys = utils::make_doc_see_sys(&[&cname.to_string()]);
     let doc = quote! {
         #doc_see_sys
         ///
@@ -312,7 +312,7 @@ fn make_property_getter_for_and_then(
 ) {
     let el_type = ty.element_type();
 
-    let doc_see_sys = make_doc_see_sys(&[&cname.to_string()]);
+    let doc_see_sys = utils::make_doc_see_sys(&[&cname.to_string()]);
     let doc = quote! {
         #doc_see_sys
         ///
@@ -447,7 +447,7 @@ fn make_property_resetter(
         prop.simple_name.span(),
     );
 
-    let doc_see_sys = make_doc_see_sys(&[&cname.to_string()]);
+    let doc_see_sys = utils::make_doc_see_sys(&[&cname.to_string()]);
 
     output.extend(
         quote! {
@@ -480,7 +480,7 @@ fn make_property_dimensions_getter(
         prop.simple_name.span(),
     );
 
-    let doc_see_sys = make_doc_see_sys(&[&cname.to_string()]);
+    let doc_see_sys = utils::make_doc_see_sys(&[&cname.to_string()]);
 
     output.extend(
         quote! {
