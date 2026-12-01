@@ -88,7 +88,7 @@ impl<T: Plugin> PluginManager<T> {
     }
 
     fn set_host(&self, host: openfx::low_plugin::Host) {
-        if self.host.set(Host::from_low(host)).is_err() {
+        if self.host.set(unsafe { Host::from_low(host) }).is_err() {
             #[cfg(feature = "tracing")]
             tracing::warn!("`OfxPlugin::setHost` has been called more than once! Ignoring.");
         }

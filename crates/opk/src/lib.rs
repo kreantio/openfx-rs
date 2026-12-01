@@ -71,6 +71,11 @@ impl PluginsSurroundings {
 /// ## Parameters
 ///
 /// - `plugins_type`: A type that implements the [`Plugins`] trait.
+///
+/// ## Safety
+///
+/// We can only hope that the hosts that load the plugin behave correctly,
+/// because we have no control over their behavior.
 #[macro_export]
 macro_rules! export_plugins_ex {
     ($plugins_type:ty) => {
@@ -78,7 +83,7 @@ macro_rules! export_plugins_ex {
         struct __OPK__Plugins;
         impl $crate::__OPENFX_LOW_PLUGINS__Plugins for __OPK__Plugins {
             fn plugins(host: Option<$crate::__OPENFX_UOW_PLUGINS__HOST>) -> Vec<$crate::OfxPlugin> {
-                let host = host.map(|host| $crate::host::Host::from_low(host));
+                let host = host.map(|host| unsafe { $crate::host::Host::from_low(host) });
                 let host = host.as_ref();
                 <$plugins_type as $crate::Plugins>::plugins($crate::PluginsSurroundings, host)
             }
