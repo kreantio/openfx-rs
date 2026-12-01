@@ -40,8 +40,11 @@ jobs:
 
       - run: cargo +nightly-2026-11-17 doc --lib --no-deps --all-features
 
-      - name: "clippy: no default features"
-        run: cargo +nightly-2026-11-17 clippy --locked --no-default-features --all-targets
+      - name: "opk: clippy: no default features"
+        run: cargo +nightly-2026-11-17 clippy -p opk --locked --no-default-features --all-targets
+
+      - name: "ohk: clippy: no default features"
+        run: cargo +nightly-2026-11-17 clippy -p ohk --locked --no-default-features --all-targets
 
       - name: "clippy: release + all features"
         run: cargo +nightly-2026-11-17 clippy --all-targets --all-features --release -- -D warnings
