@@ -28,10 +28,25 @@ pub struct HostInner {
 ///
 /// If the host is provided via [`openfx::sys::core::OfxPlugin::setHost`]:
 /// - This is safe for the lifetime of the loaded plugin binary.
+///
+/// In addition, we assume that the [`openfx::sys::core::OfxHost`] it holds is a
+/// valid OpenFX host struct that conforms to the OpenFX API and works
+/// correctly. Functions and methods around it and around objects directly or
+/// indirectly retrieved from it in this crate on this rely on this assumption,
+/// and are therefore not marked as unsafe on the grounds of the host's own
+/// correctness.
 unsafe impl Send for HostInner {}
 
 impl HostInner {
-    pub fn from_low(low: openfx::low_plugin::Host) -> Self {
+    /// ## Safety
+    ///
+    /// The [`openfx::sys::core::OfxHost`] the provided `low` holds must be a
+    /// valid OpenFX host struct that conforms to the OpenFX API and works
+    /// correctly. Functions and methods around it and around objects directly
+    /// or indirectly retrieved from it in this crate on this rely on this
+    /// assumption, and are therefore not marked as unsafe on the grounds of the
+    /// host's own correctness.
+    unsafe fn from_low(low: openfx::low_plugin::Host) -> Self {
         Self {
             low,
             low_image_effect_suite_v1: OnceLock::new(),
@@ -109,7 +124,7 @@ impl Host {
     /// assumption, and are therefore not marked as unsafe on the grounds of the
     /// host's own correctness.
     pub unsafe fn from_low(low: openfx::low_plugin::Host) -> Self {
-        Self(Arc::new(HostInner::from_low(low)))
+        Self(Arc::new(unsafe { HostInner::from_low(low) }))
     }
 
     /// ## Note
