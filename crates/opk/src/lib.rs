@@ -80,7 +80,7 @@ macro_rules! export_plugins_ex {
             fn plugins(host: Option<$crate::__OPENFX_UOW_PLUGINS__HOST>) -> Vec<$crate::OfxPlugin> {
                 let host = host.map(|host| $crate::host::Host::from_low(host));
                 let host = host.as_ref();
-                <$plugins_type>::plugins($crate::PluginsSurroundings, host)
+                <$plugins_type as $crate::Plugins>::plugins($crate::PluginsSurroundings, host)
             }
         }
         $crate::__OPENFX__export_plugins!(__OPK__Plugins);
