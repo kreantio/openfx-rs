@@ -43,7 +43,14 @@ impl<T: Plugin> Default for PluginManager<T> {
 }
 
 impl<T: Plugin> PluginManager<T> {
-    pub fn __set_host(&self, host: openfx::low_plugin::Host) {
+    /// The [`crate::plugin_struct_ex`] macro internally wires this function to
+    /// the host.
+    ///
+    /// ## Safety
+    ///
+    /// This function is meant to be exposed to the host and called by it. We
+    /// hope the host behaves correctly, but that is outside our control.
+    pub unsafe fn __set_host(&self, host: openfx::low_plugin::Host) {
         cfg_select! {
             feature = "tracing" => match __TRACING_DISPATCH.get() {
                 Some(dispatch) => {
@@ -59,7 +66,15 @@ impl<T: Plugin> PluginManager<T> {
             }
         }
     }
-    pub fn __main_entry(&self, action: ImageEffectAction) -> openfx::low::OutboundResult {
+
+    /// The [`crate::plugin_struct_ex`] macro internally wires this function to
+    /// the host.
+    ///
+    /// ## Safety
+    ///
+    /// This function is meant to be exposed to the host and called by it. We
+    /// hope the host behaves correctly, but that is outside our control.
+    pub unsafe fn __main_entry(&self, action: ImageEffectAction) -> openfx::low::OutboundResult {
         cfg_select! {
             feature = "tracing" => match __TRACING_DISPATCH.get() {
                 Some(dispatch) => {

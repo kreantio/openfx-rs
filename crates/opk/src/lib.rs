@@ -103,13 +103,13 @@ macro_rules! plugin_struct_ex {
                 <$plugin_type as $crate::plugin::Plugin>::PLUGIN_VERSION_MINOR;
             fn set_host(host: $crate::__OPENFX_UOW_PLUGINS__HOST) {
                 let manager = &*MANAGER;
-                manager.__set_host(host);
+                unsafe { manager.__set_host(host) }
             }
             fn main_entry(
                 action: $crate::__OPENFX_LOW__IMAGE_EFFECT_ACTION,
             ) -> $crate::__OPENFX_LOW__OUTBOUND_RESULT {
                 let manager = &*MANAGER;
-                manager.__main_entry(action)
+                unsafe { manager.__main_entry(action) }
             }
         }
         $crate::__OPENFX__plugin_struct!(__OPK__Plugin)

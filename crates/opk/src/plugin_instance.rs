@@ -9,7 +9,7 @@ use crate::{
     utils::ok_or_status,
 };
 
-pub trait PluginInstance: Send + Sync + Sized {
+pub trait PluginInstance: Send + Sync + Sized + 'static {
     const _CHECK_NON_ZST: () = assert!(
         std::mem::size_of::<Self>() > 0,
         "A plugin instance type must not be zero-sized. Consider adding an `_dummy: u8` field."
