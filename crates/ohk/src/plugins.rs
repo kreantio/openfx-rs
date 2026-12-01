@@ -45,7 +45,10 @@ pub enum PluginConstructionError {
 }
 
 impl Plugin {
-    pub fn try_new(sys: NonNull<OfxPlugin>) -> Result<Self, PluginConstructionError> {
+    /// ## Safety
+    ///
+    /// The provided `sys` must be valid.
+    pub unsafe fn try_new(sys: NonNull<OfxPlugin>) -> Result<Self, PluginConstructionError> {
         let sys_ref = unsafe { sys.as_ref() };
 
         let plugin_api = sys_ref.pluginApi;

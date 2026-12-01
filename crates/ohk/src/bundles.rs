@@ -134,7 +134,7 @@ impl PluginBundle {
         for i in 0..number_of_plugins {
             let plugin_ptr = self.library.get_plugin(i);
             if let Some(plugin_ptr) = NonNull::new(plugin_ptr) {
-                match Plugin::try_new(plugin_ptr) {
+                match unsafe { Plugin::try_new(plugin_ptr) } {
                     Ok(plugin) => plugins.push(plugin),
                     Err(PluginConstructionError::ApiMismatch { actual_api }) => {
                         self.log_info(&format!("Found an irrelevant plugin for `{actual_api:?}` in the plugin bundle. Skipping it."));
@@ -169,6 +169,13 @@ impl PluginBundle {
 
 /// A type representing an instance of a dynamically loaded OpenFX plugin
 /// library.
+///
+/// ## Safety
+///
+/// Once contructured, [`Self::library`] is assumed to be a valid OpenFX plugin
+/// library that conforms to the OpenFX API and works correctly. Methods on this
+/// struct rely on this assumption, and are therefore not marked as unsafe on
+/// the grounds of the library's own correctness.
 #[derive(Debug)]
 struct PluginLibrary {
     #[allow(dead_code, reason = "It owns the functions below.")]
@@ -189,9 +196,15 @@ impl PluginLibrary {
     ///
     /// The safety requirements of this function are inherited from those of
     /// invoking [`libloading::Library::new`] and [`Self::new`].
+    ///
+    /// In addition, the library pointed by the provided `binary_path` must be a
+    /// valid OpenFX plugin library that conforms to the OpenFX API and works
+    /// correctly. Methods on this struct rely on this assumption, and are
+    /// therefore not marked as unsafe on the grounds of the library's own
+    /// correctness.
     unsafe fn load(binary_path: &Path) -> Result<Self, libloading::Error> {
         let library = unsafe { libloading::Library::new(binary_path) }?;
-        Self::new(library, binary_path.file_name().map(|s| s.as_ref()))
+        unsafe { Self::new(library, binary_path.file_name().map(|s| s.as_ref())) }
     }
 
     /// ## Safety
@@ -201,7 +214,12 @@ impl PluginLibrary {
     ///
     /// > Users of this API must specify the correct type of the function or
     /// > variable loaded.
-    fn new(
+    ///
+    /// In addition, the provided `library` must be a valid OpenFX plugin
+    /// library that conforms to the OpenFX API and works correctly. Methods on
+    /// this struct rely on this assumption, and are therefore not marked as
+    /// unsafe on the grounds of the library's own correctness.
+    unsafe fn new(
         library: libloading::Library,
         file_name: Option<&Path>,
     ) -> Result<Self, libloading::Error> {
