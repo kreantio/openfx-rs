@@ -92,6 +92,8 @@ impl<'a, Instance: PluginInstance> PluginInstanceCreator<'a, Instance> {
     /// this function, all values except the last one are lost, unless you
     /// retrieved them beforehand for some reason.
     pub fn create(&self, instance: Instance) -> Result<(), PluginInstanceHelperError> {
+        let () = Instance::_CHECK_NON_ZST;
+
         let s_prop = self.s_prop;
         let s_ifx = self.s_ifx;
 
