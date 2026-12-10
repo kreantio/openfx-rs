@@ -147,6 +147,8 @@ pub mod image_effect {
             image_effect_metal_enabled: Bool,
             #[prop(::kOfxImageEffectPropMetalRenderSupported)]
             image_effect_metal_render_supported: ty_enum!(ImageEffectPropMetalRenderSupported),
+            #[prop(::kOfxImageEffectPropMetalTextureEnabled)]
+            image_effect_metal_texture_enabled: Bool,
             #[prop(::kOfxImageEffectPropNoSpatialAwareness)]
             image_effect_no_spatial_awareness: ty_enum!(ImageEffectPropNoSpatialAwareness),
             #[prop(::kOfxImageEffectPropOpenCLCommandQueue)]
@@ -207,6 +209,8 @@ pub mod image_effect {
             image_effect_metal_enabled: Bool,
             #[prop(::kOfxImageEffectPropMetalRenderSupported)]
             image_effect_metal_render_supported: ty_enum!(ImageEffectPropMetalRenderSupported),
+            #[prop(::kOfxImageEffectPropMetalTextureEnabled)]
+            image_effect_metal_texture_enabled: Bool,
             #[prop(::kOfxImageEffectPropOpenCLCommandQueue)]
             image_effect_open_cl_command_queue: Pointer,
             #[prop(::kOfxImageEffectPropOpenCLEnabled)]
@@ -357,6 +361,8 @@ pub mod image_effect {
             image_effect_metal_enabled: Bool,
             #[prop(::kOfxImageEffectPropMetalRenderSupported)]
             image_effect_metal_render_supported: ty_enum!(ImageEffectPropMetalRenderSupported),
+            #[prop(::kOfxImageEffectPropMetalTextureEnabled)]
+            image_effect_metal_texture_enabled: Bool,
             #[prop(::kOfxImageEffectPropNoSpatialAwareness)]
             image_effect_no_spatial_awareness: ty_enum!(ImageEffectPropNoSpatialAwareness),
             #[prop(::kOfxImageEffectPropOpenCLCommandQueue)]

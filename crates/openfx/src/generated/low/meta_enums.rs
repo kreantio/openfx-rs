@@ -142,6 +142,12 @@ mod __ {
         #[sys_literal(c"true")]
         True,
     }
+    enum ImageEffectPropMetalTextureSupported {
+        #[sys_literal(c"false")]
+        False,
+        #[sys_literal(c"true")]
+        True,
+    }
     enum ImageEffectPropNoSpatialAwareness {
         #[sys_literal(c"false")]
         False,

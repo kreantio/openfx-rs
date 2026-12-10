@@ -33,6 +33,8 @@ mod __ {
         image_clip_connected: Bool,
         #[prop(::kOfxImageClipPropContinuousSamples)]
         image_clip_continuous_samples: Bool,
+        #[prop(::kOfxImageClipPropDisplayTimeOffset)]
+        image_clip_display_time_offset: Double,
         #[prop(::kOfxImageClipPropFieldExtraction)]
         image_clip_field_extraction: ty_enum!(ImageClipPropFieldExtraction),
         #[prop(::kOfxImageClipPropFieldOrder)]
@@ -108,6 +110,8 @@ mod __ {
         image_effect_colour_management_available_configs: [String],
         #[prop(::kOfxImageEffectPropColourManagementStyle)]
         image_effect_colour_management_style: ty_enum!(ImageEffectPropColourManagementStyle),
+        #[prop(::kOfxImageEffectPropMetalTextureSupported)]
+        image_effect_metal_texture_supported: ty_enum!(ImageEffectPropMetalTextureSupported),
         #[prop(::kOfxImageEffectPropNoSpatialAwareness)]
         image_effect_no_spatial_awareness: ty_enum!(ImageEffectPropNoSpatialAwareness),
         #[prop(::kOfxImageEffectPropOpenCLSupported)]
@@ -233,6 +237,8 @@ mod __ {
         image_effect_colour_management_available_configs: [String],
         #[prop(::kOfxImageEffectPropColourManagementStyle)]
         image_effect_colour_management_style: ty_enum!(ImageEffectPropColourManagementStyle),
+        #[prop(::kOfxImageEffectPropMetalTextureSupported)]
+        image_effect_metal_texture_supported: ty_enum!(ImageEffectPropMetalTextureSupported),
         #[prop(::kOfxImageEffectPropOpenCLSupported)]
         image_effect_open_cl_supported: ty_enum!(ImageEffectPropOpenCLSupported),
         #[prop(::kOfxImageEffectPropOpenGLRenderSupported)]
