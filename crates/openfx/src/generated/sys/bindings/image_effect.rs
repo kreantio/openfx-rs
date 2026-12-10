@@ -487,6 +487,7 @@ pub const kOfxImageEffectActionIsIdentity: &::std::ffi::CStr = c"OfxImageEffectA
 ///       - OfxImageEffectPropMetalCommandQueue | optional
 ///       - OfxImageEffectPropMetalEnabled | optional
 ///       - OfxImageEffectPropMetalRenderSupported | optional
+///       - OfxImageEffectPropMetalTextureEnabled | optional
 ///       - OfxImageEffectPropOpenCLCommandQueue | optional
 ///       - OfxImageEffectPropOpenCLEnabled | optional
 ///       - OfxImageEffectPropOpenCLImage | optional
@@ -556,6 +557,7 @@ pub const kOfxImageEffectActionRender: &::std::ffi::CStr = c"OfxImageEffectActio
 ///       - OfxImageEffectPropMetalCommandQueue | optional
 ///       - OfxImageEffectPropMetalEnabled | optional
 ///       - OfxImageEffectPropMetalRenderSupported | optional
+///       - OfxImageEffectPropMetalTextureEnabled | optional
 ///       - OfxImageEffectPropOpenCLCommandQueue | optional
 ///       - OfxImageEffectPropOpenCLEnabled | optional
 ///       - OfxImageEffectPropOpenCLImage | optional
@@ -623,6 +625,7 @@ pub const kOfxImageEffectActionBeginSequenceRender: &::std::ffi::CStr =
 ///       - OfxImageEffectPropMetalCommandQueue | optional
 ///       - OfxImageEffectPropMetalEnabled | optional
 ///       - OfxImageEffectPropMetalRenderSupported | optional
+///       - OfxImageEffectPropMetalTextureEnabled | optional
 ///       - OfxImageEffectPropOpenCLCommandQueue | optional
 ///       - OfxImageEffectPropOpenCLEnabled | optional
 ///       - OfxImageEffectPropOpenCLImage | optional
@@ -997,9 +1000,8 @@ pub const kOfxImageEffectPluginPropOverlayInteractV2: &::std::ffi::CStr =
 /// ```doxygen
 /// @brief Indicates whether a plugin or host support multiple resolution images.
 ///
-/// Multiple resolution images mean...
-///        - input and output images can be of any size
-///        - input and output images can be offset from the origin
+/// Multiple resolution images mean that input and output images can be of
+/// any size and can be offset from the origin.
 ///
 ///    - Valid Values - This must be one of
 ///        - 0 - the plugin or host does not support multiple resolutions
@@ -1117,6 +1119,28 @@ pub const kOfxImageEffectPropComponents: &::std::ffi::CStr = c"OfxImageEffectPro
 ///    dimension: 1
 /// ```
 pub const kOfxImagePropUniqueIdentifier: &::std::ffi::CStr = c"OfxImagePropUniqueIdentifier";
+/// ```doxygen
+/// @brief Clip property which indicates the display start frame of the clip
+///
+///    - Default - 0
+///
+/// This is the frame number the host shows the user for time 0, in the same units
+/// as ::kOfxPropTime. For example, a host whose session starts at frame 1001 sets
+/// this to 1001.
+///
+/// Plugins should add this value to internal OFX frame numbers when displayed in a
+/// plugin user interface, so the user will see the same frame numbers as they see
+/// in the host's UI, and subtract it from frame numbers the user enters.
+///
+/// The property's string value keeps its leading "k" for compatibility with
+/// existing hosts and plugins.
+///
+///    @propdef
+///    type: double
+///    dimension: 1
+/// ```
+pub const kOfxImageClipPropDisplayTimeOffset: &::std::ffi::CStr =
+    c"kOfxImageClipPropDisplayTimeOffset";
 /// ```doxygen
 /// @brief Clip and action argument property which indicates that the clip can be sampled continuously
 ///
@@ -1524,9 +1548,10 @@ pub const kOfxImageClipPropFieldOrder: &::std::ffi::CStr = c"OfxImageClipPropFie
 ///   - a pointer to memory that is the lower left hand corner of an image
 ///   - a pointer to CUDA memory, if the Render action arguments includes kOfxImageEffectPropCudaEnabled=1
 ///   - an id<MTLBuffer>, if the Render action arguments includes kOfxImageEffectPropMetalEnabled=1
+///   - an id<MTLTexture>, if the Render action arguments includes kOfxImageEffectPropMetalTextureEnabled=1
 ///   - a cl_mem, if the Render action arguments includes kOfxImageEffectPropOpenCLEnabled=1
 ///
-/// See \ref kOfxImageEffectPropCudaEnabled, \ref kOfxImageEffectPropMetalEnabled and \ref kOfxImageEffectPropOpenCLEnabled
+/// See \ref kOfxImageEffectPropCudaEnabled, \ref kOfxImageEffectPropMetalEnabled, \ref kOfxImageEffectPropMetalTextureEnabled and \ref kOfxImageEffectPropOpenCLEnabled
 ///
 ///     @propdef
 ///     type: pointer
@@ -1576,7 +1601,7 @@ pub const kOfxImagePropRegionOfDefinition: &::std::ffi::CStr = c"OfxImagePropReg
 /// is fetched from the ::kOfxImagePropBounds property.
 ///
 /// Note that (for CPU images only, not CUDA/Metal/OpenCL Buffers, nor OpenGL textures accessed via the OpenGL Render Suite) row bytes can be negative, which allows hosts with a native top down row order to pass image into OFX without having to repack pixels.
-/// Row bytes is not supported for OpenCL Images.
+/// Row bytes is not supported for OpenCL Images or Metal textures (see ::kOfxImageEffectPropMetalTextureEnabled); it is 0 for those.
 ///
 ///     @propdef
 ///     type: int
